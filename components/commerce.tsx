@@ -26,7 +26,13 @@ import { Button } from "@/components/ui/button";
 import { money, productPrice } from "@/data/products";
 import { CartReview } from "@/components/cart-review";
 
-export function OrderSummary({ checkout = false }: { checkout?: boolean }) {
+export function OrderSummary({
+  checkout = false,
+  live = false,
+}: {
+  checkout?: boolean;
+  live?: boolean;
+}) {
   const { variants } = useContent();
 
   const { products, copy: allCopy } = useContent();
@@ -87,22 +93,30 @@ export function OrderSummary({ checkout = false }: { checkout?: boolean }) {
           <dt>{copy["copy-5"]}</dt>
           <dd>{money(subtotal)}</dd>
         </div>
-        <div>
-          <dt>{copy["copy-6"]}</dt>
-          <dd className="text-neutral-500">{copy["copy-7"]}</dd>
-        </div>
-        <div>
-          <dt>{copy["copy-8"]}</dt>
-          <dd className="text-neutral-500">{copy["copy-9"]}</dd>
-        </div>
-        <div className="summary-total">
-          <dt>{copy["copy-10"]}</dt>
-          <dd>
-            {money(subtotal)} <small>USD</small>
-          </dd>
-        </div>
+        {!live && (
+          <>
+            <div>
+              <dt>{copy["copy-6"]}</dt>
+              <dd className="text-neutral-500">{copy["copy-7"]}</dd>
+            </div>
+            <div>
+              <dt>{copy["copy-8"]}</dt>
+              <dd className="text-neutral-500">{copy["copy-9"]}</dd>
+            </div>
+            <div className="summary-total">
+              <dt>{copy["copy-10"]}</dt>
+              <dd>
+                {money(subtotal)} <small>USD</small>
+              </dd>
+            </div>
+          </>
+        )}
       </dl>
-      <p className="fine-print"> {copy["copy-12"]} </p>
+      <p className="fine-print">
+        {live
+          ? "Shipping and any applicable tax are calculated at checkout."
+          : copy["copy-12"]}
+      </p>
       {checkout && <CartReview key={JSON.stringify(items)} items={items} />}
       {!checkout && (
         <Button asChild className="mt-6 w-full">
@@ -114,15 +128,18 @@ export function OrderSummary({ checkout = false }: { checkout?: boolean }) {
       )}
       <div className="summary-security">
         <LockKeyhole size={16} />
-        <span>
-          {" "}
-          {copy["copy-14"]} <br /> {copy["copy-15"]}{" "}
-        </span>
+        {live ? (
+          <span>Secure payment with Stripe</span>
+        ) : (
+          <span>
+            {copy["copy-14"]} <br /> {copy["copy-15"]}
+          </span>
+        )}
       </div>
     </aside>
   );
 }
-export function CartPage() {
+export function CartPage({ live }: { live: boolean }) {
   const { variants } = useContent();
 
   const { products, copy: allCopy } = useContent();
@@ -143,21 +160,28 @@ export function CartPage() {
       />
       {!ready ? (
         <div className="loading-panel" role="status">
-          {" "}
-          {copy["copy-19"]}{" "}
+          {live ? "Loading your shopping bag…" : copy["copy-19"]}
         </div>
       ) : !items.length ? (
-        <EmptyState title={copy["copy-20"]} description={copy["copy-21"]}>
+        <EmptyState
+          title={copy["copy-20"]}
+          description={
+            live
+              ? "Browse the pantry to add items to your bag."
+              : copy["copy-21"]
+          }
+        >
           <Button asChild>
             <Link href="/shop">
               {" "}
               {copy["copy-22"]} <ArrowRight />
             </Link>
           </Button>
-          <Button variant="outline" onClick={loadDemo}>
-            {" "}
-            {copy["copy-23"]}{" "}
-          </Button>
+          {!live && (
+            <Button variant="outline" onClick={loadDemo}>
+              {copy["copy-23"]}
+            </Button>
+          )}
         </EmptyState>
       ) : (
         <div className="commerce-grid">
@@ -172,10 +196,11 @@ export function CartPage() {
                   {copy["copy-26"]}
                 </span>
               </h2>
-              <Button variant="ghost" size="sm" onClick={loadDemo}>
-                {" "}
-                {copy["copy-27"]}{" "}
-              </Button>
+              {!live && (
+                <Button variant="ghost" size="sm" onClick={loadDemo}>
+                  {copy["copy-27"]}
+                </Button>
+              )}
             </div>
             <div className="cart-items">
               {items.map((item) => {
@@ -219,7 +244,7 @@ export function CartPage() {
                                 item.dietary,
                               ),
                             )}{" "}
-                            {copy["copy-29"]}{" "}
+                            {live ? "each" : copy["copy-29"]}
                           </span>
                         </div>
                         <strong>
@@ -259,9 +284,9 @@ export function CartPage() {
             <Link href="/shop" className="text-link mt-6">
               <ArrowLeft size={15} /> {copy["copy-31"]}{" "}
             </Link>
-            <p className="notice mt-8"> {copy["copy-32"]} </p>
+            {!live && <p className="notice mt-8">{copy["copy-32"]}</p>}
           </section>
-          <OrderSummary />
+          <OrderSummary live={live} />
         </div>
       )}
     </div>

@@ -11,10 +11,21 @@ export function ContactPage({ enabled = false }: { enabled?: boolean }) {
   const { copy: allCopy } = useContent();
   const copy = allCopy["components/contact.tsx"];
   const { faqs, settings } = useContent();
-  const phone = String(settings.contactDetails.phone);
+  const email = String(settings.contactDetails.email ?? "").trim();
+  const emailHref =
+    /^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(email) &&
+    !email.toLowerCase().endsWith(".example")
+      ? `mailto:${email}`
+      : undefined;
+  const phone = String(settings.contactDetails.phone ?? "");
   const phoneNumber = phone.replace(/[\s()-]/g, "");
   const phoneHref = /^\+?[0-9]{7,15}$/.test(phoneNumber)
     ? `tel:${phoneNumber}`
+    : undefined;
+  const whatsapp = String(settings.contactDetails.whatsapp ?? "");
+  const whatsappNumber = whatsapp.replace(/[\s()-]/g, "");
+  const whatsappHref = /^\+[1-9][0-9]{6,14}$/.test(whatsappNumber)
+    ? `https://wa.me/${whatsappNumber.slice(1)}`
     : undefined;
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -156,7 +167,8 @@ export function ContactPage({ enabled = false }: { enabled?: boolean }) {
             {
               icon: Mail,
               title: copy["copy-32"],
-              detail: String(settings.contactDetails.email),
+              detail: email,
+              href: emailHref,
             },
             {
               icon: Phone,
@@ -167,18 +179,22 @@ export function ContactPage({ enabled = false }: { enabled?: boolean }) {
             {
               icon: MessageCircle,
               title: copy["copy-36"],
-              detail: String(settings.contactDetails.whatsapp),
+              detail: whatsapp,
+              href: whatsappHref,
             },
-          ].map(({ icon: Icon, title, detail, href }) => (
-            <div className="contact-channel" key={title}>
-              <Icon size={20} strokeWidth={1.4} />
-              <div>
-                <h3>{title}</h3>
-                <span>{href ? <a href={href}>{detail}</a> : detail}</span>
-                {!href && <small>{copy["copy-38"]}</small>}
+          ]
+            .filter(({ href }) => href)
+            .map(({ icon: Icon, title, detail, href }) => (
+              <div className="contact-channel" key={title}>
+                <Icon size={20} strokeWidth={1.4} />
+                <div>
+                  <h3>{title}</h3>
+                  <span>
+                    <a href={href}>{detail}</a>
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
           <p className="fine-print"> {copy["copy-39"]} </p>
         </aside>
       </div>

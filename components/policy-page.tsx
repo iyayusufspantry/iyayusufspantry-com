@@ -8,10 +8,10 @@ export async function PolicyPage({
 }: {
   type: "shipping" | "privacy" | "terms";
 }) {
-  const { copy: allCopy } = await getContent();
+  const { copy: allCopy, policies } = await getContent();
   const copy = allCopy["components/policy-page.tsx"];
 
-  const content = (await getContent()).policies[type];
+  const content = policies[type];
   if (!content) notFound();
   return (
     <div className="site-container page-bottom">
@@ -25,7 +25,7 @@ export async function PolicyPage({
           <FileText size={28} strokeWidth={1.3} />
           <h2>{copy["copy-34"]}</h2>
           <p> {copy["copy-35"]} </p>
-          <Link href="/scope#decisions" className="text-link">
+          <Link href="/contact" className="text-link">
             {" "}
             {copy["copy-36"]} <ArrowRight size={14} />
           </Link>
@@ -37,10 +37,6 @@ export async function PolicyPage({
               <p>{text}</p>
             </section>
           ))}
-          <Link className="text-link" href="/contact">
-            {" "}
-            {copy["copy-37"]} <ArrowRight size={15} />
-          </Link>
         </div>
       </div>
     </div>

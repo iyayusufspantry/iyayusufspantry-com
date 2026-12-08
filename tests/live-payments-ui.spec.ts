@@ -1,5 +1,33 @@
 import { test, expect } from "@playwright/test";
 
+test("live shopping bag shows checkout details without sample controls", async ({
+  page,
+}) => {
+  await page.goto("/cart");
+  await expect(
+    page.getByRole("link", { name: "Explore products" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Load sample cart" }),
+  ).toHaveCount(0);
+
+  await page.goto("/shop/pantry-people-cap");
+  await page
+    .getByRole("button", { name: "Add to cart", exact: true })
+    .first()
+    .click();
+  await page.goto("/cart");
+  await expect(
+    page.getByRole("link", { name: "Continue to checkout" }),
+  ).toBeVisible();
+  await expect(page.locator(".commerce-grid")).toContainText(
+    "Shipping and any applicable tax are calculated at checkout.",
+  );
+  await expect(page.locator(".commerce-grid")).not.toContainText(
+    /sample|prototype/i,
+  );
+});
+
 test("live checkout hides test instructions, shows shipping and tax, and retains safe retries", async ({
   page,
 }) => {
