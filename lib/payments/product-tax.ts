@@ -4,8 +4,8 @@ type ProductTax =
   | { code: string; category: string; review?: never }
   | { code?: never; category?: never; review: string };
 
-// Exact identifiers/categories checked against Stripe's Tax Codes API 2026-11-14.
-// Source facts and remaining questions: docs/sales-tax-setup-review-2026-11-14.md.
+// Exact identifiers/categories checked against Stripe's Tax Codes API.
+// Initial product review: docs/sales-tax-setup-review-2026-11-14.md.
 // Keep this server-side. A new/changed product needs review; there is no preset fallback.
 export const productTax: Readonly<Record<string, ProductTax>> = {
   "i-rock-with-iya-yusufs-pantry-shirt": {
@@ -60,24 +60,25 @@ export const productTax: Readonly<Record<string, ProductTax>> = {
     code: "txcd_41040003",
     category: "Bottled Tea - Non-Carbonated - Sweetened",
   },
+  "tiger-nut-drink": {
+    code: "txcd_41040008",
+    category: "Non-Carbonated Soft Drinks - 0% Fruit or Vegetable juice",
+  },
   "classic-chin-chin": {
     review:
-      "Confirm the fried dough snack category and serving/presentation details.",
+      "Confirm net food weight and how the fried dough snack is made or packaged.",
   },
   donkwa: {
     review:
-      "Confirm the cornmeal/peanut confection category and serving/presentation details.",
+      "Confirm net food weight and how the cornmeal and peanut bites are made or packaged.",
   },
   kulikuli: {
     review:
-      "Confirm the sweetened peanut snack category and serving/presentation details.",
+      "Confirm net food weight and how the peanut snack is made or packaged.",
   },
   "lightly-salted-roasted-groundnut": {
     review:
-      "Confirm multi-serving package declaration and absence of eating utensils.",
-  },
-  "tiger-nut-drink": {
-    review: "Confirm whether this product is marketed as a milk substitute.",
+      "Confirm net food weight and how the roasted peanuts are made or packaged.",
   },
 };
 

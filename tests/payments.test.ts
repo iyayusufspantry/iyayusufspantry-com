@@ -278,8 +278,10 @@ test("live checkout never seeds sample stock and calculates approved shipping se
 
 test("unreviewed and new live products reject the entire mixed cart without reserving stock", async () => {
   for (const slug of [
-    "tiger-nut-drink",
     "classic-chin-chin",
+    "donkwa",
+    "kulikuli",
+    "lightly-salted-roasted-groundnut",
     "new-product",
     "toString",
   ]) {
@@ -325,7 +327,7 @@ test("unreviewed and new live products reject the entire mixed cart without rese
   }
 });
 
-test("mixed live carts preserve distinct food/apparel/candy tax codes and free-shipping threshold", async () => {
+test("mixed live carts preserve distinct product tax codes and free-shipping threshold", async () => {
   const items = [
     { ...variant, id: randomUUID(), productSlug: "palm-oil", priceCents: 2500 },
     {
@@ -339,6 +341,12 @@ test("mixed live carts preserve distinct food/apparel/candy tax codes and free-s
       id: randomUUID(),
       productSlug: "coconut-candy-crunch",
       priceCents: 1000,
+    },
+    {
+      ...variant,
+      id: randomUUID(),
+      productSlug: "tiger-nut-drink",
+      priceCents: 700,
     },
   ];
   for (const v of items)
@@ -356,8 +364,13 @@ test("mixed live carts preserve distinct food/apparel/candy tax codes and free-s
   const codes = order.stripe_params.line_items
     ?.map((line) => line.price_data?.product_data?.tax_code)
     .sort();
-  assert.deepEqual(codes, ["txcd_30060006", "txcd_40020002", "txcd_40100001"]);
-  assert.equal(order.quote.subtotalCents, 7000);
+  assert.deepEqual(codes, [
+    "txcd_30060006",
+    "txcd_40020002",
+    "txcd_40100001",
+    "txcd_41040008",
+  ]);
+  assert.equal(order.quote.subtotalCents, 7700);
   assert.equal(order.quote.shippingCents, 0);
   assert.ok(
     order.stripe_params.line_items?.every(
