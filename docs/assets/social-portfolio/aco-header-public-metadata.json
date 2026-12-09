@@ -1,0 +1,999 @@
+{
+  "metadata": {
+    "channelMetadataRenderer": {
+      "title": "Aco' Daily",
+      "description": "Open for Endorsements & Business\n📞 +62 813-5478-9375\n📧 mail@acodaily.com\n🌐 acodaily.com",
+      "rssUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=UCGv8rosmDW0ibikhRdJmc-Q",
+      "externalId": "UCGv8rosmDW0ibikhRdJmc-Q",
+      "keywords": "",
+      "ownerUrls": [
+        "http://www.youtube.com/@AcoDaily"
+      ],
+      "avatar": {
+        "thumbnails": [
+          {
+            "url": "https://yt3.googleusercontent.com/_8JrDBSQ6xjuNzYFln4DxUa5_JUEwoCyV_bPzoWG2A94xpkzROBE1TABfjDuOOUGszq-GTNd=s900-c-k-c0x00ffffff-no-rj",
+            "width": 900,
+            "height": 900
+          }
+        ]
+      },
+      "channelUrl": "https://www.youtube.com/channel/UCGv8rosmDW0ibikhRdJmc-Q",
+      "isFamilySafe": true,
+      "availableCountryCodes": [
+        "IO",
+        "DM",
+        "BI",
+        "ZW",
+        "SA",
+        "BH",
+        "TM",
+        "TO",
+        "JO",
+        "GY",
+        "TG",
+        "KZ",
+        "ST",
+        "NE",
+        "ZM",
+        "SY",
+        "KH",
+        "TC",
+        "IS",
+        "NZ",
+        "VU",
+        "PM",
+        "MM",
+        "SS",
+        "BQ",
+        "BY",
+        "BR",
+        "AS",
+        "SD",
+        "KW",
+        "CI",
+        "LT",
+        "MA",
+        "NL",
+        "CW",
+        "GD",
+        "KN",
+        "CK",
+        "BS",
+        "FM",
+        "TR",
+        "UG",
+        "SE",
+        "LS",
+        "AF",
+        "AI",
+        "MW",
+        "SN",
+        "IE",
+        "TJ",
+        "MF",
+        "UM",
+        "SO",
+        "JE",
+        "DO",
+        "NG",
+        "EG",
+        "NO",
+        "PY",
+        "VN",
+        "TK",
+        "ML",
+        "PS",
+        "BV",
+        "PA",
+        "ID",
+        "CV",
+        "VI",
+        "LR",
+        "EC",
+        "BB",
+        "FK",
+        "GA",
+        "BD",
+        "GP",
+        "GR",
+        "TW",
+        "PG",
+        "OM",
+        "SK",
+        "PF",
+        "TN",
+        "BA",
+        "DE",
+        "CL",
+        "ER",
+        "GM",
+        "LC",
+        "RW",
+        "KG",
+        "FR",
+        "SJ",
+        "AQ",
+        "BE",
+        "SV",
+        "VC",
+        "BM",
+        "ES",
+        "MP",
+        "VA",
+        "HU",
+        "GN",
+        "MN",
+        "GS",
+        "NF",
+        "CD",
+        "RO",
+        "ET",
+        "SI",
+        "NR",
+        "PE",
+        "GF",
+        "SR",
+        "ZA",
+        "TL",
+        "TT",
+        "AL",
+        "VG",
+        "MX",
+        "TF",
+        "GW",
+        "GE",
+        "KR",
+        "US",
+        "CH",
+        "AU",
+        "MT",
+        "TD",
+        "MQ",
+        "BF",
+        "BT",
+        "CU",
+        "MV",
+        "RU",
+        "KI",
+        "EH",
+        "GH",
+        "IL",
+        "KE",
+        "LB",
+        "PL",
+        "UY",
+        "UA",
+        "JM",
+        "PR",
+        "AT",
+        "CX",
+        "BO",
+        "EE",
+        "FO",
+        "MK",
+        "KP",
+        "SB",
+        "MZ",
+        "YE",
+        "AZ",
+        "HR",
+        "AR",
+        "HT",
+        "VE",
+        "CZ",
+        "DZ",
+        "LV",
+        "CR",
+        "IQ",
+        "SM",
+        "MS",
+        "SL",
+        "CM",
+        "AD",
+        "LI",
+        "CA",
+        "KY",
+        "FI",
+        "DK",
+        "PT",
+        "SH",
+        "NC",
+        "AM",
+        "AE",
+        "PK",
+        "LA",
+        "GT",
+        "MC",
+        "MG",
+        "MH",
+        "DJ",
+        "NI",
+        "SC",
+        "SG",
+        "BN",
+        "YT",
+        "QA",
+        "CG",
+        "GL",
+        "SZ",
+        "AX",
+        "KM",
+        "HM",
+        "BJ",
+        "LY",
+        "HK",
+        "CC",
+        "LK",
+        "MU",
+        "RS",
+        "MD",
+        "MY",
+        "HN",
+        "IR",
+        "WS",
+        "AG",
+        "IN",
+        "CN",
+        "CY",
+        "JP",
+        "PN",
+        "PH",
+        "TH",
+        "ME",
+        "BL",
+        "IT",
+        "TV",
+        "GG",
+        "BG",
+        "NA",
+        "CF",
+        "GQ",
+        "NP",
+        "AW",
+        "CO",
+        "RE",
+        "LU",
+        "FJ",
+        "MR",
+        "TZ",
+        "BW",
+        "IM",
+        "GI",
+        "SX",
+        "BZ",
+        "NU",
+        "UZ",
+        "WF",
+        "PW",
+        "GB",
+        "GU",
+        "MO",
+        "AO"
+      ],
+      "androidDeepLink": "android-app://com.google.android.youtube/http/www.youtube.com/channel/UCGv8rosmDW0ibikhRdJmc-Q",
+      "androidAppindexingLink": "android-app://com.google.android.youtube/http/www.youtube.com/channel/UCGv8rosmDW0ibikhRdJmc-Q",
+      "iosAppindexingLink": "ios-app://544007664/vnd.youtube/www.youtube.com/channel/UCGv8rosmDW0ibikhRdJmc-Q",
+      "vanityChannelUrl": "http://www.youtube.com/@AcoDaily"
+    }
+  },
+  "header": {
+    "pageHeaderRenderer": {
+      "pageTitle": "Aco' Daily",
+      "content": {
+        "pageHeaderViewModel": {
+          "title": {
+            "dynamicTextViewModel": {
+              "text": {
+                "content": "Aco' Daily",
+                "styleRuns": [
+                  {
+                    "startIndex": 10,
+                    "styleRunExtensions": {
+                      "styleRunColorMapExtension": {
+                        "colorMap": [
+                          {
+                            "key": "USER_INTERFACE_THEME_DARK",
+                            "value": 4294967295
+                          },
+                          {
+                            "key": "USER_INTERFACE_THEME_LIGHT",
+                            "value": 4279440147
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "attachmentRuns": [
+                  {
+                    "startIndex": 10,
+                    "length": 0,
+                    "element": {
+                      "type": {
+                        "imageType": {
+                          "image": {
+                            "sources": [
+                              {
+                                "clientResource": {
+                                  "imageName": "CHECK_CIRCLE_FILLED"
+                                },
+                                "width": 24,
+                                "height": 24
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "properties": {
+                        "layoutProperties": {
+                          "height": {
+                            "value": 24,
+                            "unit": "DIMENSION_UNIT_POINT"
+                          },
+                          "width": {
+                            "value": 24,
+                            "unit": "DIMENSION_UNIT_POINT"
+                          },
+                          "margin": {
+                            "left": {
+                              "value": 8,
+                              "unit": "DIMENSION_UNIT_POINT"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "alignment": "ALIGNMENT_VERTICAL_CENTER"
+                  }
+                ]
+              },
+              "maxLines": 2,
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CCEQj-QKIhMIy9-Q663alwMVVapLBR1svDjt",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                },
+                "accessibilityContext": {
+                  "label": "Aco' Daily, Terverifikasi"
+                }
+              }
+            }
+          },
+          "image": {
+            "decoratedAvatarViewModel": {
+              "avatar": {
+                "avatarViewModel": {
+                  "image": {
+                    "sources": [
+                      {
+                        "url": "https://yt3.googleusercontent.com/_8JrDBSQ6xjuNzYFln4DxUa5_JUEwoCyV_bPzoWG2A94xpkzROBE1TABfjDuOOUGszq-GTNd=s72-c-k-c0x00ffffff-no-rj",
+                        "width": 72,
+                        "height": 72
+                      },
+                      {
+                        "url": "https://yt3.googleusercontent.com/_8JrDBSQ6xjuNzYFln4DxUa5_JUEwoCyV_bPzoWG2A94xpkzROBE1TABfjDuOOUGszq-GTNd=s120-c-k-c0x00ffffff-no-rj",
+                        "width": 120,
+                        "height": 120
+                      },
+                      {
+                        "url": "https://yt3.googleusercontent.com/_8JrDBSQ6xjuNzYFln4DxUa5_JUEwoCyV_bPzoWG2A94xpkzROBE1TABfjDuOOUGszq-GTNd=s160-c-k-c0x00ffffff-no-rj",
+                        "width": 160,
+                        "height": 160
+                      }
+                    ],
+                    "processor": {
+                      "borderImageProcessor": {
+                        "circular": true
+                      }
+                    }
+                  },
+                  "avatarImageSize": "AVATAR_SIZE_XL",
+                  "loggingDirectives": {
+                    "trackingParams": "CCAQ6OENIhMIy9-Q663alwMVVapLBR1svDjt",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "metadata": {
+            "contentMetadataViewModel": {
+              "metadataRows": [
+                {
+                  "metadataParts": [
+                    {
+                      "text": {
+                        "content": "@AcoDaily",
+                        "styleRuns": [
+                          {
+                            "weightLabel": "FONT_WEIGHT_MEDIUM",
+                            "styleRunExtensions": {
+                              "styleRunColorMapExtension": {
+                                "colorMap": [
+                                  {
+                                    "key": "USER_INTERFACE_THEME_DARK",
+                                    "value": 4294967295
+                                  },
+                                  {
+                                    "key": "USER_INTERFACE_THEME_LIGHT",
+                                    "value": 4279440147
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "enableTruncation": true
+                    }
+                  ]
+                },
+                {
+                  "metadataParts": [
+                    {
+                      "text": {
+                        "content": "1,84 jt subscriber"
+                      },
+                      "accessibilityLabel": "1,84 juta subscriber"
+                    },
+                    {
+                      "text": {
+                        "content": "471 video",
+                        "styleRuns": [
+                          {
+                            "startIndex": 0,
+                            "length": 9
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "delimiter": "•",
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CB8Q9eQKIhMIy9-Q663alwMVVapLBR1svDjt",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "actions": {
+            "flexibleActionsViewModel": {
+              "actionsRows": [
+                {
+                  "actions": [
+                    {
+                      "buttonViewModel": {
+                        "title": "Subscribe",
+                        "onTap": {
+                          "innertubeCommand": {
+                            "clickTrackingParams": "CBIQot8KIhMIy9-Q663alwMVVapLBR1svDjtygEEt5o8yQ==",
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "ignoreNavigation": true
+                              }
+                            },
+                            "modalEndpoint": {
+                              "modal": {
+                                "modalWithTitleAndButtonRenderer": {
+                                  "title": {
+                                    "simpleText": "Ingin subscribe ke channel ini?"
+                                  },
+                                  "content": {
+                                    "simpleText": "Login untuk subscribe ke channel ini."
+                                  },
+                                  "button": {
+                                    "buttonRenderer": {
+                                      "style": "STYLE_MONO_FILLED",
+                                      "size": "SIZE_DEFAULT",
+                                      "isDisabled": false,
+                                      "text": {
+                                        "simpleText": "Login"
+                                      },
+                                      "navigationEndpoint": {
+                                        "clickTrackingParams": "CB4Q_YYEIhMIy9-Q663alwMVVapLBR1svDjtMglzdWJzY3JpYmXKAQS3mjzJ",
+                                        "commandMetadata": {
+                                          "webCommandMetadata": {
+                                            "url": "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Ddesktop%26hl%3Did%26next%3D%252F%2540AcoDaily%26continue_action%3DQUlxb01IWXNhS3ZYMnY5ejAwTHRlVFVWOHJWeXxBSTVJdTV2aW0taldtdTN0Z1pvNjFKay1rRmNUQ0RWOUo0c3hEaTItYnZMNVBvNGRJX3lVa3R3R2hoa0pRYk9wVjJ6MFdWeGcybVh0NXhIbndFa1otcFQ4TmdXbV9PQXVjaHVLTlRmNzY5VGJxU0ttdy1LMUhkN2E1d0ZvRFVBSXhUMGZWR19lT3RBakNkZE9JYWw3eGJvcVBCTkhlSXN6OVA4TGQ4Z0VYRjkyX0E4QlhRNGNvLWowUjd3&hl=id&ec=66429",
+                                            "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                                            "rootVe": 83769
+                                          }
+                                        },
+                                        "signInEndpoint": {
+                                          "nextEndpoint": {
+                                            "clickTrackingParams": "CB4Q_YYEIhMIy9-Q663alwMVVapLBR1svDjtygEEt5o8yQ==",
+                                            "commandMetadata": {
+                                              "webCommandMetadata": {
+                                                "url": "/@AcoDaily",
+                                                "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                                "rootVe": 3611,
+                                                "apiUrl": "/youtubei/v1/browse"
+                                              }
+                                            },
+                                            "browseEndpoint": {
+                                              "browseId": "UCGv8rosmDW0ibikhRdJmc-Q",
+                                              "params": "EgA%3D",
+                                              "canonicalBaseUrl": "/@AcoDaily"
+                                            }
+                                          },
+                                          "continueAction": "QUlxb01IWXNhS3ZYMnY5ejAwTHRlVFVWOHJWeXxBSTVJdTV2aW0taldtdTN0Z1pvNjFKay1rRmNUQ0RWOUo0c3hEaTItYnZMNVBvNGRJX3lVa3R3R2hoa0pRYk9wVjJ6MFdWeGcybVh0NXhIbndFa1otcFQ4TmdXbV9PQXVjaHVLTlRmNzY5VGJxU0ttdy1LMUhkN2E1d0ZvRFVBSXhUMGZWR19lT3RBakNkZE9JYWw3eGJvcVBCTkhlSXN6OVA4TGQ4Z0VYRjkyX0E4QlhRNGNvLWowUjd3",
+                                          "idamTag": "66429"
+                                        }
+                                      },
+                                      "trackingParams": "CB4Q_YYEIhMIy9-Q663alwMVVapLBR1svDjt"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "accessibilityText": "Subscribe",
+                        "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                        "trackingParams": "CBIQot8KIhMIy9-Q663alwMVVapLBR1svDjt",
+                        "isFullWidth": false,
+                        "type": "BUTTON_VIEW_MODEL_TYPE_FILLED",
+                        "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+                        "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+                      }
+                    },
+                    {
+                      "buttonViewModel": {
+                        "iconName": "SPONSORSHIP_STAR",
+                        "title": "Gabung",
+                        "onTap": {
+                          "innertubeCommand": {
+                            "clickTrackingParams": "CBwQocYHGAQiEwjL35DrrdqXAxVVqksFHWy8OO3KAQS3mjzJ",
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "ignoreNavigation": true
+                              }
+                            },
+                            "modalEndpoint": {
+                              "modal": {
+                                "modalWithTitleAndButtonRenderer": {
+                                  "title": {
+                                    "runs": [
+                                      {
+                                        "text": "Ingin bergabung dengan channel ini?"
+                                      }
+                                    ]
+                                  },
+                                  "content": {
+                                    "runs": [
+                                      {
+                                        "text": "Login untuk menjadi pelanggan."
+                                      }
+                                    ]
+                                  },
+                                  "button": {
+                                    "buttonRenderer": {
+                                      "style": "STYLE_BRAND",
+                                      "size": "SIZE_DEFAULT",
+                                      "isDisabled": false,
+                                      "text": {
+                                        "simpleText": "Login"
+                                      },
+                                      "navigationEndpoint": {
+                                        "clickTrackingParams": "CB0Q8FsiEwjL35DrrdqXAxVVqksFHWy8OO3KAQS3mjzJ",
+                                        "commandMetadata": {
+                                          "webCommandMetadata": {
+                                            "url": "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Ddesktop%26hl%3Did%26next%3Dhttps%253A%252F%252Fwww.youtube.com%252F%2540AcoDaily&hl=id",
+                                            "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                                            "rootVe": 83769
+                                          }
+                                        },
+                                        "signInEndpoint": {
+                                          "hack": true
+                                        }
+                                      },
+                                      "trackingParams": "CB0Q8FsiEwjL35DrrdqXAxVVqksFHWy8OO0="
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "accessibilityText": "Gabung ke channel ini",
+                        "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                        "trackingParams": "CBwQocYHGAQiEwjL35DrrdqXAxVVqksFHWy8OO0=",
+                        "isFullWidth": false,
+                        "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                        "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+                        "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE",
+                        "accessibilityId": "id.sponsor_button",
+                        "onVisible": {
+                          "innertubeCommand": {
+                            "clickTrackingParams": "CBwQocYHGAQiEwjL35DrrdqXAxVVqksFHWy8OO3KAQS3mjzJ",
+                            "logFlowLoggingEventCommand": {
+                              "flowEventType": 1,
+                              "flowEventNamespace": "FLOW_EVENT_NAMESPACE_SPONSORSHIPS_PURCHASE",
+                              "flowType": "FLOW_TYPE_SPONSORSHIPS_PURCHASE",
+                              "flowEventMetadata": {
+                                "sponsorshipsPurchaseContext": {
+                                  "joinMethod": "SPONSORSHIPS_JOIN_METHOD_CHANNEL_PAGE_BUTTON"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "targetId": "sponsorships-button",
+                        "loggingDirectives": {
+                          "trackingParams": "CBwQocYHGAQiEwjL35DrrdqXAxVVqksFHWy8OO0=",
+                          "visibility": {
+                            "types": "12"
+                          },
+                          "clientVeSpec": {
+                            "uiType": 123681,
+                            "veCounter": 993574140
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "actions": [
+                    {
+                      "buttonViewModel": {
+                        "iconName": "PEOPLE_GROUP",
+                        "title": "Komunitas",
+                        "onTap": {
+                          "innertubeCommand": {
+                            "clickTrackingParams": "CBsQg6IPGAIiEwjL35DrrdqXAxVVqksFHWy8OO3KAQS3mjzJ",
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "url": "/@AcoDaily/community",
+                                "webPageType": "WEB_PAGE_TYPE_BROWSE",
+                                "rootVe": 6827,
+                                "apiUrl": "/youtubei/v1/browse"
+                              }
+                            },
+                            "browseEndpoint": {
+                              "browseId": "FEcommunity_page",
+                              "params": "wgkaChhVQ0d2OHJvc21EVzBpYmlraFJkSm1jLVE%3D",
+                              "canonicalBaseUrl": "/@AcoDaily/community"
+                            }
+                          }
+                        },
+                        "accessibilityText": "Komunitas",
+                        "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+                        "trackingParams": "CBsQg6IPGAIiEwjL35DrrdqXAxVVqksFHWy8OO0=",
+                        "isFullWidth": false,
+                        "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+                        "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+                        "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE",
+                        "accessibilityId": "eml.header_community_button"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "justifyContent": "FLEXIBLE_ACTIONS_JUSTIFY_CONTENT_START",
+              "minimumRowHeight": 44,
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CBIQot8KIhMIy9-Q663alwMVVapLBR1svDjt",
+                    "visibility": {
+                      "types": "12"
+                    },
+                    "clientVeSpec": {
+                      "uiType": 184974,
+                      "veCounter": 993574139
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": {
+            "descriptionPreviewViewModel": {
+              "description": {
+                "content": "Open for Endorsements & Business "
+              },
+              "maxLines": 2,
+              "truncationText": {
+                "content": "...selengkapnya",
+                "styleRuns": [
+                  {
+                    "startIndex": 0,
+                    "length": 15,
+                    "weight": 500
+                  }
+                ]
+              },
+              "alwaysShowTruncationText": true,
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CBYQr_4KIhMIy9-Q663alwMVVapLBR1svDjt",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                },
+                "accessibilityContext": {
+                  "label": "Deskripsi. Open for Endorsements & Business...ketuk untuk melihat selengkapnya."
+                },
+                "commandContext": {
+                  "onTap": {
+                    "innertubeCommand": {
+                      "clickTrackingParams": "CBYQr_4KIhMIy9-Q663alwMVVapLBR1svDjtygEEt5o8yQ==",
+                      "showEngagementPanelEndpoint": {
+                        "engagementPanel": {
+                          "engagementPanelSectionListRenderer": {
+                            "header": {
+                              "engagementPanelTitleHeaderRenderer": {
+                                "title": {
+                                  "simpleText": "Aco' Daily"
+                                },
+                                "visibilityButton": {
+                                  "buttonRenderer": {
+                                    "style": "STYLE_DEFAULT",
+                                    "size": "SIZE_DEFAULT",
+                                    "isDisabled": false,
+                                    "icon": {
+                                      "iconType": "CLOSE"
+                                    },
+                                    "accessibility": {
+                                      "label": "Tutup"
+                                    },
+                                    "trackingParams": "CBoQ8FsiEwjL35DrrdqXAxVVqksFHWy8OO0=",
+                                    "accessibilityData": {
+                                      "accessibilityData": {
+                                        "label": "Tutup"
+                                      }
+                                    },
+                                    "command": {
+                                      "clickTrackingParams": "CBoQ8FsiEwjL35DrrdqXAxVVqksFHWy8OO3KAQS3mjzJ",
+                                      "changeEngagementPanelVisibilityAction": {
+                                        "targetId": "6b0c684c-0000-2c6c-afce-d4f547f2c218",
+                                        "visibility": "ENGAGEMENT_PANEL_VISIBILITY_HIDDEN"
+                                      }
+                                    }
+                                  }
+                                },
+                                "trackingParams": "CBcQ040EIhMIy9-Q663alwMVVapLBR1svDjt"
+                              }
+                            },
+                            "content": {
+                              "sectionListRenderer": {
+                                "contents": [
+                                  {
+                                    "itemSectionRenderer": {
+                                      "contents": [
+                                        {
+                                          "continuationItemRenderer": {
+                                            "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+                                            "continuationEndpoint": {
+                                              "clickTrackingParams": "CBkQuy8YACITCMvfkOut2pcDFVWqSwUdbLw47coBBLeaPMk=",
+                                              "commandMetadata": {
+                                                "webCommandMetadata": {
+                                                  "sendPost": true,
+                                                  "apiUrl": "/youtubei/v1/browse"
+                                                }
+                                              },
+                                              "continuationCommand": {
+                                                "token": "4qmFsgJgEhhVQ0d2OHJvc21EVzBpYmlraFJkSm1jLVEaRDhnWXJHaW1hQVNZS0pEWmlNR00yT0RSa0xUQXdNREF0TW1NMll5MWhabU5sTFdRMFpqVTBOMll5WXpJeE9BJTNEJTNE",
+                                                "request": "CONTINUATION_REQUEST_TYPE_BROWSE"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "trackingParams": "CBkQuy8YACITCMvfkOut2pcDFVWqSwUdbLw47Q==",
+                                      "sectionIdentifier": "6b0c684d-0000-2c6c-afce-d4f547f2c218",
+                                      "targetId": "6b0c684d-0000-2c6c-afce-d4f547f2c218"
+                                    }
+                                  }
+                                ],
+                                "trackingParams": "CBgQui8iEwjL35DrrdqXAxVVqksFHWy8OO0=",
+                                "scrollPaneStyle": {
+                                  "scrollable": true
+                                }
+                              }
+                            },
+                            "targetId": "6b0c684c-0000-2c6c-afce-d4f547f2c218",
+                            "identifier": {
+                              "surface": "ENGAGEMENT_PANEL_SURFACE_BROWSE",
+                              "tag": "6b0c684c-0000-2c6c-afce-d4f547f2c218"
+                            }
+                          }
+                        },
+                        "identifier": {
+                          "surface": "ENGAGEMENT_PANEL_SURFACE_BROWSE",
+                          "tag": "6b0c684c-0000-2c6c-afce-d4f547f2c218"
+                        },
+                        "engagementPanelPresentationConfigs": {
+                          "engagementPanelPopupPresentationConfig": {
+                            "popupType": "PANEL_POPUP_TYPE_DIALOG"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "attribution": {
+            "attributionViewModel": {
+              "text": {
+                "content": " acodaily.com",
+                "commandRuns": [
+                  {
+                    "startIndex": 0,
+                    "length": 13,
+                    "onTap": {
+                      "innertubeCommand": {
+                        "clickTrackingParams": "CBUQmokLGAAiEwjL35DrrdqXAxVVqksFHWy8OO3KAQS3mjzJ",
+                        "commandMetadata": {
+                          "webCommandMetadata": {
+                            "url": "https://www.youtube.com/redirect?event=channel_header&redir_token=QUlxb01IYXVrbFhpejZ5UXNxWXlER25Ha3NUUnxBSTVJdTVzRXJQVHZSZXJDeVViQ0FzRUhVWklyeUU0SFBMZUFqSHo2YUU4dVZVelZMUkNHdC1lUkNneExPUjlEZm9MRVE2SmVnVnhiM09iekdrMER5VmY0QmJkVnNtSDNEX1Nj&q=acodaily.com",
+                            "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                            "rootVe": 83769
+                          }
+                        },
+                        "urlEndpoint": {
+                          "url": "https://www.youtube.com/redirect?event=channel_header&redir_token=QUlxb01IYXVrbFhpejZ5UXNxWXlER25Ha3NUUnxBSTVJdTVzRXJQVHZSZXJDeVViQ0FzRUhVWklyeUU0SFBMZUFqSHo2YUU4dVZVelZMUkNHdC1lUkNneExPUjlEZm9MRVE2SmVnVnhiM09iekdrMER5VmY0QmJkVnNtSDNEX1Nj&q=acodaily.com",
+                          "target": "TARGET_NEW_WINDOW"
+                        }
+                      }
+                    },
+                    "loggingDirectives": {
+                      "trackingParams": "CBUQmokLGAAiEwjL35DrrdqXAxVVqksFHWy8OO0=",
+                      "visibility": {
+                        "types": "12"
+                      }
+                    }
+                  }
+                ],
+                "styleRuns": [
+                  {
+                    "weightLabel": "FONT_WEIGHT_NORMAL",
+                    "styleRunExtensions": {
+                      "styleRunColorMapExtension": {
+                        "colorMap": [
+                          {
+                            "key": "USER_INTERFACE_THEME_DARK",
+                            "value": 4282296063
+                          },
+                          {
+                            "key": "USER_INTERFACE_THEME_LIGHT",
+                            "value": 4278607828
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "attachmentRuns": [
+                  {
+                    "startIndex": 0,
+                    "length": 0,
+                    "element": {
+                      "type": {
+                        "imageType": {
+                          "image": {
+                            "sources": [
+                              {
+                                "customImageSource": {
+                                  "youtubeIconSource": {
+                                    "clientResource": {
+                                      "icon": "YTICON_OUTLINE_LINK_S24"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "properties": {
+                        "layoutProperties": {
+                          "height": {
+                            "value": 14,
+                            "unit": "DIMENSION_UNIT_POINT"
+                          },
+                          "width": {
+                            "value": 14,
+                            "unit": "DIMENSION_UNIT_POINT"
+                          }
+                        }
+                      }
+                    },
+                    "alignment": "ALIGNMENT_VERTICAL_CENTER"
+                  }
+                ]
+              },
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CBQQjaULIhMIy9-Q663alwMVVapLBR1svDjt",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "banner": {
+            "imageBannerViewModel": {
+              "image": {
+                "sources": [
+                  {
+                    "url": "https://yt3.googleusercontent.com/33ooqpkmuzxWMBH7UQ4x3TFG6uLOaUgL1uhcANnmqS_NohP-1mF3G2_w-99MqokVmwM1H7cHRGc=w1060-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 1060,
+                    "height": 175
+                  },
+                  {
+                    "url": "https://yt3.googleusercontent.com/33ooqpkmuzxWMBH7UQ4x3TFG6uLOaUgL1uhcANnmqS_NohP-1mF3G2_w-99MqokVmwM1H7cHRGc=w1138-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 1138,
+                    "height": 188
+                  },
+                  {
+                    "url": "https://yt3.googleusercontent.com/33ooqpkmuzxWMBH7UQ4x3TFG6uLOaUgL1uhcANnmqS_NohP-1mF3G2_w-99MqokVmwM1H7cHRGc=w1707-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 1707,
+                    "height": 283
+                  },
+                  {
+                    "url": "https://yt3.googleusercontent.com/33ooqpkmuzxWMBH7UQ4x3TFG6uLOaUgL1uhcANnmqS_NohP-1mF3G2_w-99MqokVmwM1H7cHRGc=w2120-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 2120,
+                    "height": 351
+                  },
+                  {
+                    "url": "https://yt3.googleusercontent.com/33ooqpkmuzxWMBH7UQ4x3TFG6uLOaUgL1uhcANnmqS_NohP-1mF3G2_w-99MqokVmwM1H7cHRGc=w2276-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 2276,
+                    "height": 377
+                  },
+                  {
+                    "url": "https://yt3.googleusercontent.com/33ooqpkmuzxWMBH7UQ4x3TFG6uLOaUgL1uhcANnmqS_NohP-1mF3G2_w-99MqokVmwM1H7cHRGc=w2560-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+                    "width": 2560,
+                    "height": 424
+                  }
+                ]
+              },
+              "style": "IMAGE_BANNER_STYLE_INSET",
+              "rendererContext": {
+                "loggingContext": {
+                  "loggingDirectives": {
+                    "trackingParams": "CBMQnfILIhMIy9-Q663alwMVVapLBR1svDjt",
+                    "visibility": {
+                      "types": "12"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "rendererContext": {
+            "loggingContext": {
+              "loggingDirectives": {
+                "trackingParams": "CBIQot8KIhMIy9-Q663alwMVVapLBR1svDjt",
+                "visibility": {
+                  "types": "12"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

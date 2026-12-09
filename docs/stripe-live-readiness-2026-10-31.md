@@ -1,5 +1,7 @@
 # Stripe live account check — October 31, 2026
 
+November 14 tax integration: [product-specific tax setup is deployed and verified](tax-integration-2026-11-14.md) in commit `a7d0221`, Vercel deployment `J8Gx75DMkeJQ4qwUGE3EHddcCVEk`. Live Stripe's Texas registration is scheduled for **November 23, 2026 at midnight CST**. Codes cover 19 products / 28 prepared live variants; five food products await serving/category or milk-substitute confirmation and are blocked from live checkout. Six Stripe estimates, 16 payment/database tests, ten desktop/mobile checkout UI checks, four email tests and build/TypeScript passed. One unpaid live session verified the actual Stripe tax code, genuine expiration webhook and full stock restoration. Public desktop/mobile checks pass and checkout stays sandbox-only. Active-permit recheck and final paid-order/fulfillment/policy acceptance remain outstanding. No live payment, automatic launch or email send occurred. Earlier dated updates below are historical where superseded.
+
 November 3 update: Simbiat now explicitly confirms **no active Texas sales-tax permit or registrations in other states**. This supersedes the earlier unknown position below. See [current intake and official tax guidance](client-feedback-2026-11-03.md). Required active registrations and product tax treatment remain unresolved; public checkout stays in test mode. No Stripe configuration was changed by this follow-up.
 
 ## Current result after implementation

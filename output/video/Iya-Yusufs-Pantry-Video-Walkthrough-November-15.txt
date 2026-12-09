@@ -1,0 +1,66 @@
+Iya Yusuf's Pantry - video walkthrough
+15 November 2026
+Synthetic narration over screenshots. Sample screens are labeled.
+
+[00:00] Welcome to your pantry
+Welcome to this walkthrough of Iya Yusuf's Pantry. You can pause the video at any time to review a screen.
+
+[00:07] Welcome to your pantry
+We will look at the customer journey and your owner tools. Sample screens are clearly labeled, and no real payment was made for this demo.
+
+[00:16] Browse the shop
+Customers can search the shop or browse by category. Opening a product shows its photos, description, available sizes and price.
+
+[00:26] Check the product details
+Here is the palm oil product page. The customer can choose a size, check the price and quantity, and add the item to their bag.
+
+[00:36] Explore the merchandise
+The merchandise collection includes both T-shirt designs at twenty-five dollars each, and the adjustable Pantry People Cap at thirty-five dollars.
+
+[00:45] Explore the merchandise
+Customers can inspect the supplied photos and choose the appropriate shirt size.
+
+[00:51] Look more closely
+The photo viewer gives customers a closer look. They can move between the supplied images, zoom in, and return to the product page.
+
+[01:01] Review the shopping bag
+This example bag contains one cap and one T-shirt, for sixty dollars in merchandise. Customers can change quantities or remove an item before continuing.
+
+[01:12] The current public checkout
+The public checkout currently stays in test mode. Its instructions make clear that sandbox purchases do not charge real money or ship goods.
+
+[01:22] Payment details stay with Stripe
+Stripe hosts the payment form, where a customer enters contact, delivery and payment details. This screen is a genuine unpaid sandbox session, with tax disabled for the layout demonstration.
+
+[01:36] Preview the live checkout
+This is a local preview of the live checkout wording, with payments blocked. Standard shipping is six dollars ninety-nine, or free from sixty dollars in merchandise, with tax calculated at Stripe.
+
+[01:50] Payment confirmation and receipt
+After a verified payment, the customer sees an order confirmation and receives a receipt. These are sample screens, using a sixty-four dollar ninety-five example total, not a completed purchase.
+
+[02:03] Your owner dashboard
+Your private dashboard brings together orders, stock and communications. Every order, name and count shown in this part of the video is invented demo data.
+
+[02:15] Review an order before fulfillment
+Open an order to review its items, customer information and delivery address. Once you have dispatched the parcel, you can mark the order fulfilled. Clicking that button does not itself ship anything.
+
+[02:29] Keep stock accurate
+Stock is tracked separately for each size or variant. The dashboard shows available and reserved units, and lets you update the on-hand quantity. No real stock was changed for this video.
+
+[02:42] Messages and newsletter status
+The inbox collects website questions, which you reply to through your business email. The email section shows subscriber and delivery status. These sample screens do not prove that an email reached an inbox.
+
+[02:56] The website on a phone
+The same storefront is available on a phone. Customers can browse the pantry, explore the merchandise and continue to checkout from a smaller screen.
+
+[03:07] Two product details to confirm
+To finish the food settings, please confirm whether any sixteen-ounce snack jars are labeled as one serving, and whether eating utensils are supplied.
+
+[03:17] Two product details to confirm
+Also, is Tiger Nut Drink labeled or marketed as a milk substitute? We handle choosing the tax codes from those details.
+
+[03:26] Review now; final acceptance later
+Please send your feedback whenever convenient. We will check the Texas permit before launch. Its listed start date is November twenty-third, and the collection schedule does not automatically open the store.
+
+[03:40] Review now; final acceptance later
+When the remaining checks are ready, we will agree a purchase with an authorized payer, then verify the receipt and owner fulfillment steps together. No review call is needed just to watch this video.

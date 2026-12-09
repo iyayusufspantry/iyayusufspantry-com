@@ -1,0 +1,83 @@
+1
+00:00:00,000 --> 00:00:07,583
+Welcome to this walkthrough of Iya Yusuf's Pantry. You can pause the video at any time to review a screen.
+
+2
+00:00:07,583 --> 00:00:16,875
+We will look at the customer journey and your owner tools. Sample screens are clearly labeled, and no real payment was made for this demo.
+
+3
+00:00:16,875 --> 00:00:26,750
+Customers can search the shop or browse by category. Opening a product shows its photos, description, available sizes and price.
+
+4
+00:00:26,750 --> 00:00:36,417
+Here is the palm oil product page. The customer can choose a size, check the price and quantity, and add the item to their bag.
+
+5
+00:00:36,417 --> 00:00:45,833
+The merchandise collection includes both T-shirt designs at twenty-five dollars each, and the adjustable Pantry People Cap at thirty-five dollars.
+
+6
+00:00:45,833 --> 00:00:51,500
+Customers can inspect the supplied photos and choose the appropriate shirt size.
+
+7
+00:00:51,500 --> 00:01:01,292
+The photo viewer gives customers a closer look. They can move between the supplied images, zoom in, and return to the product page.
+
+8
+00:01:01,292 --> 00:01:12,542
+This example bag contains one cap and one T-shirt, for sixty dollars in merchandise. Customers can change quantities or remove an item before continuing.
+
+9
+00:01:12,542 --> 00:01:22,458
+The public checkout currently stays in test mode. Its instructions make clear that sandbox purchases do not charge real money or ship goods.
+
+10
+00:01:22,458 --> 00:01:36,167
+Stripe hosts the payment form, where a customer enters contact, delivery and payment details. This screen is a genuine unpaid sandbox session, with tax disabled for the layout demonstration.
+
+11
+00:01:36,167 --> 00:01:50,083
+This is a local preview of the live checkout wording, with payments blocked. Standard shipping is six dollars ninety-nine, or free from sixty dollars in merchandise, with tax calculated at Stripe.
+
+12
+00:01:50,083 --> 00:02:03,917
+After a verified payment, the customer sees an order confirmation and receives a receipt. These are sample screens, using a sixty-four dollar ninety-five example total, not a completed purchase.
+
+13
+00:02:03,917 --> 00:02:15,042
+Your private dashboard brings together orders, stock and communications. Every order, name and count shown in this part of the video is invented demo data.
+
+14
+00:02:15,042 --> 00:02:29,042
+Open an order to review its items, customer information and delivery address. Once you have dispatched the parcel, you can mark the order fulfilled. Clicking that button does not itself ship anything.
+
+15
+00:02:29,042 --> 00:02:42,250
+Stock is tracked separately for each size or variant. The dashboard shows available and reserved units, and lets you update the on-hand quantity. No real stock was changed for this video.
+
+16
+00:02:42,250 --> 00:02:56,958
+The inbox collects website questions, which you reply to through your business email. The email section shows subscriber and delivery status. These sample screens do not prove that an email reached an inbox.
+
+17
+00:02:56,958 --> 00:03:07,333
+The same storefront is available on a phone. Customers can browse the pantry, explore the merchandise and continue to checkout from a smaller screen.
+
+18
+00:03:07,333 --> 00:03:17,125
+To finish the food settings, please confirm whether any sixteen-ounce snack jars are labeled as one serving, and whether eating utensils are supplied.
+
+19
+00:03:17,125 --> 00:03:26,375
+Also, is Tiger Nut Drink labeled or marketed as a milk substitute? We handle choosing the tax codes from those details.
+
+20
+00:03:26,375 --> 00:03:40,167
+Please send your feedback whenever convenient. We will check the Texas permit before launch. Its listed start date is November twenty-third, and the collection schedule does not automatically open the store.
+
+21
+00:03:40,167 --> 00:03:53,000
+When the remaining checks are ready, we will agree a purchase with an authorized payer, then verify the receipt and owner fulfillment steps together. No review call is needed just to watch this video.

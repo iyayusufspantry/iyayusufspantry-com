@@ -1,0 +1,34 @@
+{
+  "receivedOn": "2026-11-11",
+  "source": "Simbiat's pasted '12 shirts each' reply; user authorized the interpretation of 12 per size for each design with 'do that then'. Email sent date unverified.",
+  "supersedes": "starting-stock-merch-2026-11-10.json",
+  "quantityBasis": "12 per size per T-shirt design; 12 adjustable caps",
+  "status": "Published: 3 products, 9 size variants and 108 initial live-inventory units; checkout remains in test mode",
+  "publishedToContentful": true,
+  "appliedToContentful": true,
+  "appliedToOperationalInventory": true,
+  "totalUnits": 108,
+  "products": [
+    {
+      "slug": "i-rock-with-iya-yusufs-pantry-shirt",
+      "startingQuantity": 48,
+      "priceCents": 2500,
+      "sizes": ["Medium", "Large", "Extra-large", "XX-large"],
+      "quantityPerSize": 12
+    },
+    {
+      "slug": "my-roots-have-flavor-shirt",
+      "startingQuantity": 48,
+      "priceCents": 2500,
+      "sizes": ["Medium", "Large", "Extra-large", "XX-large"],
+      "quantityPerSize": 12
+    },
+    {
+      "slug": "pantry-people-cap",
+      "startingQuantity": 12,
+      "priceCents": 3500,
+      "sizes": ["One size (adjustable)"],
+      "quantityPerSize": 12
+    }
+  ]
+}

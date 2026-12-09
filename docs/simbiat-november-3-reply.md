@@ -8,7 +8,7 @@ Thank you for your kind words. It’s been a pleasure working with you, and I’
 
 I’ve added the Google search icon for **Nigerian dates**, matching the other linked ingredients. I’ve also updated the [Merch page](https://www.iyayusufspantry.com/shop?category=merch) with both T-shirt designs and all three views of the Pantry People cap. The shirts show **Medium, Large, Extra-large, and XX-large**. These updates are now live on the website.
 
-To make the merch available to purchase, please send the price for each T-shirt design and the cap, the starting quantity of each shirt in each size, and the number of caps available. Please also confirm whether the cap is adjustable or comes in specific sizes. The items can be displayed as coming soon while we finalize those details.
+I’ve recorded a starting quantity of **50 for each T-shirt design and 50 caps**. Please let me know how you would like each design’s 50 shirts divided across Medium, Large, Extra-large, and XX-large. I also need the selling price for each T-shirt design and the cap, and confirmation of whether the cap is adjustable or comes in specific sizes. Once those details are confirmed, I can finish making the merch available to order.
 
 You’re very welcome regarding the mailbox. The first year remains covered through **30 October 2027**.
 
