@@ -61,6 +61,7 @@ export function MockImage({
 
   const suppliedPhoto =
     photo ?? (kind === "product" ? productPhotos[label] : undefined);
+  const editorial = kind === "recipe" || kind === "article";
   const Illustration =
     kind === "recipe" ? CookingPot : kind === "article" ? BookOpen : Sprout;
   if (suppliedPhoto) {
@@ -107,8 +108,11 @@ export function MockImage({
   }
   return (
     <div
-      role="img"
-      aria-label={copy["template-2"].replaceAll("{0}", String(label))}
+      aria-hidden={editorial || undefined}
+      role={editorial ? undefined : "img"}
+      aria-label={
+        editorial ? undefined : copy["template-2"].replaceAll("{0}", label)
+      }
       className={cn(
         "mock-image",
         `mock-${kind}`,
@@ -122,7 +126,9 @@ export function MockImage({
         </span>
         <span>{label}</span>
       </div>
-      <span className="mock-image-caption">{copy["copy-2"]}</span>
+      {!editorial && (
+        <span className="mock-image-caption">{copy["copy-2"]}</span>
+      )}
       {kind === "hero" && (
         <>
           <span className="image-corner top-left" />

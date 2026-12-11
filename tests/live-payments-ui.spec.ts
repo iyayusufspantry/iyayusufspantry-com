@@ -1,5 +1,69 @@
 import { test, expect } from "@playwright/test";
 
+test("storefront navigation and page copy are ready for customers", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const footer = page.locator("footer");
+  await expect(footer.getByRole("link", { name: "Contact us" })).toBeVisible();
+  await expect(
+    footer.locator('a[href="/scope"], a[href="/prototype"]'),
+  ).toHaveCount(0);
+  await expect(footer).not.toContainText(
+    /work in progress|visual scope prototype/i,
+  );
+  await expect(
+    footer.getByRole("button", { name: /placeholder/i }),
+  ).toHaveCount(0);
+  await expect(page.locator('meta[name="description"]')).not.toHaveAttribute(
+    "content",
+    /prototype|sample/i,
+  );
+
+  const menu = page.getByRole("button", { name: "Open menu" });
+  if (await menu.isVisible()) {
+    await menu.click();
+    const navigation = page.getByRole("navigation", {
+      name: "Mobile navigation",
+    });
+    await expect(navigation.getByRole("link", { name: "Shop" })).toBeVisible();
+    await expect(navigation.locator('a[href="/prototype"]')).toHaveCount(0);
+  }
+
+  for (const [path, title] of [
+    ["/checkout", "Checkout"],
+    ["/shipping", "Shipping and delivery"],
+    ["/privacy", "Privacy notice"],
+    ["/terms", "Ordering terms"],
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveTitle(`${title} | Iya Yusuf's Pantry`);
+  }
+
+  await page.goto("/search");
+  const main = page.getByRole("main");
+  await expect(main).not.toContainText(/prototype|sample products/i);
+  await page
+    .getByRole("searchbox", { name: "Search products, recipes, and articles" })
+    .fill("Pantry People Cap");
+  await expect(
+    main.getByRole("link", { name: "View Pantry People Cap" }),
+  ).toBeVisible();
+
+  for (const path of ["/recipes", "/blog"]) {
+    await page.goto(path);
+    await expect(main.getByRole("article").first()).toBeVisible();
+    await expect(main).not.toContainText(
+      /sample editorial content|photo coming soon/i,
+    );
+  }
+
+  const missing = await page.goto("/this-pantry-page-does-not-exist");
+  expect(missing?.status()).toBe(404);
+  await main.getByRole("link", { name: "Browse the shop" }).click();
+  await expect(page).toHaveURL(/\/shop$/);
+});
+
 test("live shopping bag shows checkout details without sample controls", async ({
   page,
 }) => {

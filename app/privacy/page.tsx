@@ -1,8 +1,8 @@
 import { getContent } from "@/lib/content/server";
 import { PolicyPage } from "@/components/policy-page";
 export async function generateMetadata() {
-  const copy = (await getContent()).copy["app/privacy/page.tsx"];
-  return { title: copy["copy-1"] };
+  const { policies } = await getContent();
+  return { title: policies.privacy?.title };
 }
 export default function Page() {
   return <PolicyPage type="privacy" />;

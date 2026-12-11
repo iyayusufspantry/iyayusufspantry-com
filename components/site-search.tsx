@@ -58,12 +58,10 @@ export function SiteSearch() {
         </div>
       </div>
       <p className="fine-print mt-6" aria-live="polite">
-        {normalized
-          ? copy["template-2"]
-              .replaceAll("{0}", String(count))
-              .replaceAll("{1}", String(query))
-          : copy["copy-9"]}{" "}
-        {copy["copy-10"]}{" "}
+        {normalized &&
+          copy["template-2"]
+            .replaceAll("{0}", String(count))
+            .replaceAll("{1}", String(query))}
       </p>
       {!count ? (
         <EmptyState title={copy["copy-11"]} description={copy["copy-12"]}>
@@ -78,10 +76,6 @@ export function SiteSearch() {
             <section className="section">
               <SectionHeading
                 title={copy["copy-14"]}
-                description={copy["template-3"].replaceAll(
-                  "{0}",
-                  String(normalized ? foundProducts.length : copy["copy-15"]),
-                )}
                 href="/shop"
                 action={copy["copy-16"]}
               />

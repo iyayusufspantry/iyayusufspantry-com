@@ -44,7 +44,7 @@ export function ContentBrowser({ kind }: { kind: "recipes" | "blog" }) {
       />
       {showFeatured && (
         <article className="featured-article">
-          <Link href={`/blog/${posts[0].slug}`}>
+          <Link href={`/blog/${posts[0].slug}`} aria-label={posts[0].title}>
             <MockImage
               photo={journalPhotos[posts[0].slug]}
               kind="article"
@@ -90,11 +90,6 @@ export function ContentBrowser({ kind }: { kind: "recipes" | "blog" }) {
         value={category}
         onChange={setCategory}
       />
-      <p className="fine-print mb-7">
-        {" "}
-        {copy["copy-18"]} {isRecipe ? copy["copy-19"] : copy["copy-20"]}{" "}
-        {copy["copy-21"]}{" "}
-      </p>
       <div aria-live="polite" className="sr-only">
         {isRecipe ? filteredRecipes.length : filteredPosts.length}{" "}
         {copy["copy-22"]}{" "}

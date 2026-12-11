@@ -8,12 +8,15 @@ export default async function NotFound() {
 
   return (
     <div className="site-container py-20">
-      <EmptyState title={copy["copy-1"]} description={copy["copy-2"]}>
+      <EmptyState
+        title={copy["copy-1"]}
+        description="The link may be out of date."
+      >
         <Button asChild>
           <Link href="/">{copy["copy-3"]}</Link>
         </Button>
         <Button variant="outline" asChild>
-          <Link href="/prototype">{copy["copy-4"]}</Link>
+          <Link href="/shop">Browse the shop</Link>
         </Button>
       </EmptyState>
     </div>

@@ -355,8 +355,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 35px 25px;
   }
-  .footer-grid > div:first-child,
-  .footer-grid > div:last-child {
+  .footer-grid > div:first-child {
     grid-column: 1 / -1;
   }
   .footer-bottom {
@@ -1267,7 +1266,7 @@
   }
   .footer-grid {
     display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr 1.25fr;
+    grid-template-columns: 1.5fr 1fr 1fr;
     gap: 40px;
     padding-bottom: 45px;
   }

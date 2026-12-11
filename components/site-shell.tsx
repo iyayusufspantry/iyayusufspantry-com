@@ -10,8 +10,6 @@ import {
   Menu,
   X,
   ArrowRight,
-  Camera,
-  UsersRound,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -125,10 +123,6 @@ export function SiteHeader() {
                 <ArrowUpRight size={15} />
               </Link>
             ))}
-            <Link href="/prototype" onClick={() => setOpen(false)}>
-              {" "}
-              {copy["copy-16"]} <ArrowUpRight size={15} />
-            </Link>
             <div className="md:hidden">
               <ReadingSettings showLabel />
             </div>
@@ -265,24 +259,6 @@ export function SiteFooter() {
               {copy["copy-28"]} <br />
               {copy["copy-29"]}{" "}
             </p>
-            <div className="mt-5 flex gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={copy["copy-30"]}
-                onClick={() => toast(copy["copy-31"])}
-              >
-                <Camera />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={copy["copy-32"]}
-                onClick={() => toast(copy["copy-33"])}
-              >
-                <UsersRound />
-              </Button>
-            </div>
           </div>
           <div>
             <h3>{copy["copy-34"]}</h3>
@@ -300,25 +276,9 @@ export function SiteFooter() {
               </Link>
             ))}
           </div>
-          <div>
-            <h3>{copy["copy-44"]}</h3>
-            <p className="text-sm leading-6">
-              {" "}
-              {copy["copy-45"]} <br /> {copy["copy-46"]}{" "}
-            </p>
-            <Link href="/scope">
-              {" "}
-              {copy["copy-47"]} <ArrowUpRight size={13} />
-            </Link>
-            <Link href="/prototype">
-              {" "}
-              {copy["copy-48"]} <ArrowUpRight size={13} />
-            </Link>
-          </div>
         </div>
         <div className="footer-bottom">
-          <span>{copy["copy-49"]}</span>
-          <span> {copy["copy-50"]} </span>
+          <span>© {settings.businessName}</span>
         </div>
       </div>
     </footer>

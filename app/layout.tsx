@@ -11,18 +11,16 @@ import { ContentProvider } from "@/components/content-provider";
 import { AuthModalAccessibility } from "@/components/auth-controls";
 import { AnimatedMain } from "@/components/animated-main";
 export async function generateMetadata(): Promise<Metadata> {
-  const copy = (await getContent()).copy["app/layout.tsx"];
-
-  const { settings } = await getContent();
+  const { copy, settings } = await getContent();
   return {
     title: {
       default: settings.businessName,
-      template: copy["template-1"].replaceAll(
+      template: copy["app/layout.tsx"]["template-1"].replaceAll(
         "{0}",
         String(settings.businessName),
       ),
     },
-    description: copy["copy-3"],
+    description: settings.tagline,
     icons: { icon: settings.icon.src },
     robots: { index: false, follow: false },
   };
