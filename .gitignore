@@ -13,6 +13,7 @@
 # testing
 /coverage
 /artifacts/
+/public/assets/13 dec 2026/
 /test-results/
 /playwright-report/
 /artifacts-test-run.log
