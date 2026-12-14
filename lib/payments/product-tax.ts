@@ -66,19 +66,19 @@ export const productTax: Readonly<Record<string, ProductTax>> = {
   },
   "classic-chin-chin": {
     review:
-      "Confirm net food weight and how the fried dough snack is made or packaged.",
+      "The 9.5 oz jar contains four servings. Confirm Texas bakery-item or prepared-food treatment for the pantry's fried dough.",
   },
   donkwa: {
     review:
-      "Confirm net food weight and how the cornmeal and peanut bites are made or packaged.",
+      "The 10 oz jar contains four servings. Confirm Texas treatment of the pantry's cornmeal and peanut bites under the prepared-food rule.",
   },
   kulikuli: {
     review:
-      "Confirm net food weight and how the peanut snack is made or packaged.",
+      "The 6.5 oz jar contains four servings. Confirm Texas treatment of the pantry's seasoned ground-peanut snack under the prepared-food rule.",
   },
   "lightly-salted-roasted-groundnut": {
     review:
-      "Confirm net food weight and how the roasted peanuts are made or packaged.",
+      "The 11.5 oz jar contains four servings. Confirm the snack-item treatment applies when the pantry roasts and salts the peanuts itself.",
   },
 };
 

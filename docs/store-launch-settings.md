@@ -1,5 +1,7 @@
 # Store launch settings
 
+December 13 update. [Shipping and returns](https://www.iyayusufspantry.com/shipping) now lists 2 days for processing, 3 to 6 business days in transit, and the food and merchandise return and replacement terms Simbiat supplied. The four snack listings show net food weight per jar. The corresponding labels list four servings each. Simbiat confirmed that her team makes the snacks and she packages them herself. The applicable Texas food categories are still under review, including the treatment of food prepared by the seller. Stripe reports the Texas registration as active. [Texas Comptroller grocery guidance](https://comptroller.texas.gov/taxes/publications/96-280.php)
+
 November 14 tax integration: [product-specific tax setup is deployed and verified](tax-integration-2026-11-14.md) in commit `a7d0221`, Vercel deployment `J8Gx75DMkeJQ4qwUGE3EHddcCVEk`. Live Stripe's Texas registration is scheduled for **November 23, 2026 at midnight CST**. Codes cover 19 products / 28 prepared live variants; five food products await serving/category or milk-substitute confirmation and are blocked from live checkout. Six Stripe estimates, 16 payment/database tests, ten desktop/mobile checkout UI checks, four email tests and build/TypeScript passed. One unpaid live session verified the actual Stripe tax code, genuine expiration webhook and full stock restoration. Public desktop/mobile checks pass and checkout stays sandbox-only. Active-permit recheck and final paid-order/fulfillment/policy acceptance remain outstanding. No live payment, automatic launch or email send occurred. Earlier dated updates below are historical where superseded.
 
 November 3 update: Simbiat confirms that the business has **no active Texas sales-tax permit and no registrations in other states**. This supersedes earlier registration uncertainty. Public checkout remains test-only while required registrations and food/drink tax treatment are resolved. The new merch photos and M/L/XL/XXL shirt sizes are confirmed; merch prices, quantities and cap sizing are still missing. See [November 3 intake](client-feedback-2026-11-03.md).
@@ -16,26 +18,30 @@ October 22 intake: [Simbiat's confirmed details](client-feedback-2026-10-22.md) 
 
 The owner requested US-only delivery and delegated reasonable starting defaults on 25 September 2026. These are working settings for the future live store. Current checkout remains a sandbox: no real charges or shipments, and shipping/tax remain $0 in test orders.
 
-| Setting                  | Starting choice                                                                                             | Current status                                                   |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Currency                 | USD                                                                                                         | Implemented in sandbox checkout                                  |
-| Destination country      | United States only                                                                                          | Enforced by Stripe Checkout                                      |
-| Standard shipping        | $6.99; free for merchandise subtotals of $60 or more                                                        | Selected default; live totals not implemented                    |
-| Processing estimate      | 1–3 business days                                                                                           | Draft; must reflect actual packing capacity before public launch |
-| Transit estimate         | 3–7 business days after dispatch                                                                            | Draft; carrier/service still needed, not a guarantee             |
-| International shipping   | Unavailable                                                                                                 | US-only checkout enforced                                        |
-| Damaged/wrong items      | Contact support promptly with the order reference and photos; resolve by replacement or refund after review | Draft support workflow; final food-return policy needed          |
-| Email provider           | Resend                                                                                                      | Configured; custom sender accepted by Resend's simulation        |
-| Sender                   | `Iya Yusuf's Pantry <notifications@iyayusufspantry.com>`                                                    | Configured; delivery enabled                                     |
-| Replies and owner access | Owner-supplied verified Gmail account                                                                       | Kept in private environment configuration                        |
-| Contact submissions      | Protected owner-dashboard inbox                                                                             | Does not require outgoing email                                  |
-| Maintenance              | Five-minute GitHub schedule plus daily Vercel backup                                                        | Immediate form email attempts plus scheduled recovery            |
+| Setting                  | Starting choice                                                         | Current status                                                    |
+| ------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Currency                 | USD                                                                     | Implemented in sandbox checkout                                   |
+| Destination country      | United States only                                                      | Enforced by Stripe Checkout                                       |
+| Standard shipping        | $6.99; free for merchandise subtotals of $60 or more                    | Selected default; live totals not implemented                     |
+| Processing estimate      | 2 days                                                                  | Confirmed by Simbiat and published                                |
+| Transit estimate         | 3 to 6 business days after dispatch                                     | Confirmed by Simbiat and published                                |
+| International shipping   | Unavailable                                                             | US-only checkout enforced                                         |
+| Returns and replacements | Merchandise within 10 days of delivery and food sent back within 5 days | Confirmed policy published, with eligibility and shipping details |
+| Email provider           | Resend                                                                  | Configured; custom sender accepted by Resend's simulation         |
+| Sender                   | `Iya Yusuf's Pantry <notifications@iyayusufspantry.com>`                | Configured; delivery enabled                                      |
+| Replies and owner access | Owner-supplied verified Gmail account                                   | Kept in private environment configuration                         |
+| Contact submissions      | Protected owner-dashboard inbox                                         | Does not require outgoing email                                   |
+| Maintenance              | Five-minute GitHub schedule plus daily Vercel backup                    | Immediate form email attempts plus scheduled recovery             |
 
 There is no universal US sales-tax rate to fill in as a default. Before live checkout, supply the ship-from business address and the business's tax registrations/configuration. Tax collection and shipping totals must be calculated and validated on the server, and webhook amount checks must use the complete final total.
 
 Sample stock must not become live stock automatically. Confirm real quantities, product prices, food/allergen descriptions, fulfillment coverage (including Alaska/Hawaii and PO boxes), and final business/policy details before enabling live sales. Live Stripe keys and live events remain rejected by the current implementation.
 
 ## Email setup
+
+On December 14, the DNS administrator added the missing DKIM record. Both authoritative nameservers and two public resolvers returned the exact value Resend supplied. After re-verification, Resend marked DKIM and both sending records verified. Resend recorded a simulated delivery from the configured pantry sender. The domain still showed partial verification and the tracking record was pending. Three live order receipts were in manual review, with no matching entries in the Resend email log. No customer receipts were retried. [Resend verification statuses](https://resend.com/changelog/domain-verification-events)
+
+On December 13, Resend reported the `iyayusufspantry.com` sending domain as `failed`. The configured local credential could read the domain status. The required `resend._domainkey.iyayusufspantry.com` TXT record was absent at both Cloudflare and Google public resolvers. Both sending CNAME records matched Resend's expected targets. The historical simulated delivery below predates this finding. Simbiat reported sending a Resend invitation, and mailbox access could not verify receipt. [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)
 
 The Resend sending key is configured privately in Vercel and the local `.env`. The custom sender passed a test to Resend's simulated inbox. Email and newsletter flags are enabled; new form messages trigger a background delivery attempt, with GitHub Actions scheduled every five minutes for recovery. Provider acceptance is not a guarantee of real inbox delivery. The restricted sending key cannot inspect full DNS verification or delivery logs; use the Resend dashboard for those checks. Existing mailbox DNS records were not changed.
 

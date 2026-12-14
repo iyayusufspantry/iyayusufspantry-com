@@ -7,6 +7,9 @@ test("storefront navigation and page copy are ready for customers", async ({
   const footer = page.locator("footer");
   await expect(footer.getByRole("link", { name: "Contact us" })).toBeVisible();
   await expect(
+    footer.getByRole("link", { name: "Shipping and returns", exact: true }),
+  ).toHaveAttribute("href", "/shipping");
+  await expect(
     footer.locator('a[href="/scope"], a[href="/prototype"]'),
   ).toHaveCount(0);
   await expect(footer).not.toContainText(
@@ -32,7 +35,7 @@ test("storefront navigation and page copy are ready for customers", async ({
 
   for (const [path, title] of [
     ["/checkout", "Checkout"],
-    ["/shipping", "Shipping and delivery"],
+    ["/shipping", "Shipping and returns"],
     ["/privacy", "Privacy notice"],
     ["/terms", "Ordering terms"],
   ]) {
