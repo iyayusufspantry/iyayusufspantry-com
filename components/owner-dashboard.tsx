@@ -17,6 +17,13 @@ import {
 import { Button } from "./ui/button";
 import { useContent } from "./content-provider";
 import type { Quote } from "@/lib/commerce/catalog";
+import { fulfillmentOptions } from "@/lib/commerce/fulfillment";
+import {
+  shippingAddressLines,
+  type CustomerDetails,
+  type ShipmentDetails,
+  type ShippingDetails,
+} from "@/lib/payments/order-details";
 import { money } from "@/data/products";
 import styles from "./owner-dashboard.module.css";
 
@@ -28,19 +35,19 @@ type Stock = {
   initialized: boolean;
 };
 type Count = { status: string; count: number };
+type OwnerOrder = {
+  id: string;
+  status: string;
+  quote: Quote;
+  created_at: string;
+  fulfilled_at: string | null;
+  customer_details: CustomerDetails | null;
+  shipping_details: ShippingDetails | null;
+  shipment: ShipmentDetails | null;
+};
 type Overview = {
-  orders: {
-    id: string;
-    status: string;
-    quote: Quote;
-    created_at: string;
-    fulfilled_at: string | null;
-    customer_details: { email?: string; name?: string } | null;
-    shipping_details: {
-      name?: string;
-      address?: Record<string, string | null>;
-    } | null;
-  }[];
+  orders: OwnerOrder[];
+  ordersPaused: boolean;
   stock: Stock[];
   counts: Count[];
   subscribers: Count[];
@@ -55,6 +62,11 @@ type Overview = {
     handled_at: string | null;
   }[];
 };
+type OwnerSave = (
+  body: Record<string, unknown>,
+  key: string,
+  success: string | ((result: { trackingEmailQueued?: boolean }) => string),
+) => Promise<void>;
 
 const baseSections = [
   { id: "orders", label: "Test orders", icon: ShoppingBag },
@@ -98,6 +110,136 @@ function CountList({ counts, empty }: { counts: Count[]; empty: string }) {
   );
 }
 
+function OrderFulfillment({
+  order,
+  busy,
+  saving,
+  live,
+  save,
+}: {
+  order: OwnerOrder;
+  busy: boolean;
+  saving: boolean;
+  live: boolean;
+  save: OwnerSave;
+}) {
+  if (order.status !== "paid") return null;
+  const fulfilled = !!order.fulfilled_at;
+  const canTrack =
+    !order.quote.fulfillment || order.quote.fulfillment === "shipping";
+  const fulfilledMessage = live
+    ? "Order marked fulfilled."
+    : "Test order marked fulfilled.";
+  return (
+    <>
+      {fulfilled && (
+        <p className={styles.fulfilled}>
+          <Check size={16} aria-hidden="true" />
+          {live ? "Fulfilled" : "Fulfilled in sandbox"}
+        </p>
+      )}
+      {canTrack ? (
+        <form
+          className={styles.shipmentForm}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const fields = new FormData(event.currentTarget);
+            const carrier = String(fields.get("carrier") ?? "").trim();
+            const trackingNumber = String(
+              fields.get("trackingNumber") ?? "",
+            ).trim();
+            const submitter = (event.nativeEvent as SubmitEvent).submitter;
+            const notify = submitter?.getAttribute("value") === "notify";
+            save(
+              {
+                action: fulfilled ? "save-tracking" : "fulfill",
+                id: order.id,
+                carrier,
+                trackingNumber,
+                notify,
+              },
+              order.id,
+              ({ trackingEmailQueued }) => {
+                const message = fulfilled
+                  ? "Tracking saved."
+                  : fulfilledMessage;
+                if (trackingEmailQueued)
+                  return `${message} Customer email queued.`;
+                if (live && trackingNumber && (!fulfilled || notify))
+                  return `${message} Customer email could not be queued.`;
+                return message;
+              },
+            );
+          }}
+        >
+          <label>
+            Carrier
+            <input
+              name="carrier"
+              defaultValue={order.shipment?.carrier}
+              maxLength={100}
+              required={fulfilled}
+            />
+          </label>
+          <label>
+            Tracking number
+            <input
+              name="trackingNumber"
+              defaultValue={order.shipment?.trackingNumber}
+              maxLength={100}
+              required={fulfilled}
+            />
+          </label>
+          {order.shipment?.emailQueued && (
+            <p className={styles.muted}>
+              An email was queued for these tracking details.
+            </p>
+          )}
+          <div className={styles.shipmentActions}>
+            <Button type="submit" size="sm" disabled={busy}>
+              {saving
+                ? "Saving…"
+                : fulfilled
+                  ? "Save tracking"
+                  : live
+                    ? "Mark order fulfilled"
+                    : "Mark test order fulfilled"}
+            </Button>
+            {fulfilled && live && order.customer_details?.email && (
+              <Button
+                type="submit"
+                value="notify"
+                size="sm"
+                variant="outline"
+                disabled={busy}
+              >
+                Save tracking and email customer
+              </Button>
+            )}
+          </div>
+        </form>
+      ) : (
+        !fulfilled && (
+          <Button
+            size="sm"
+            disabled={busy}
+            className={styles.fulfillButton}
+            onClick={() =>
+              save(
+                { action: "fulfill", id: order.id },
+                order.id,
+                fulfilledMessage,
+              )
+            }
+          >
+            {saving ? "Saving…" : "Mark order fulfilled"}
+          </Button>
+        )
+      )}
+    </>
+  );
+}
+
 export function OwnerDashboard({ live = false }: { live?: boolean }) {
   const sections = baseSections.map((s) => ({
     ...s,
@@ -108,9 +250,10 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
           ? "Stock"
           : s.label,
   }));
-  const { products } = useContent();
+  const { products, variants } = useContent();
   const [data, setData] = useState<Overview | null>(null);
   const [page, setPage] = useState(0);
+  const [showCancelled, setShowCancelled] = useState(false);
   const [section, setSection] = useState<Section>("orders");
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<string | null>(null);
@@ -119,7 +262,9 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
   const [feedback, setFeedback] = useState("");
   const busy = loading || pendingAction !== null;
   const refresh = useCallback(async () => {
-    const response = await fetch(`/api/owner?page=${page}`, {
+    const query = new URLSearchParams({ page: String(page) });
+    if (showCancelled) query.set("showCancelled", "true");
+    const response = await fetch(`/api/owner?${query}`, {
       cache: "no-store",
       signal: AbortSignal.timeout(20000),
     });
@@ -127,7 +272,7 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
     if (!response.ok)
       throw new Error(result.error || "Could not load the dashboard.");
     return result as Overview;
-  }, [page]);
+  }, [page, showCancelled]);
 
   useEffect(() => {
     let active = true;
@@ -165,11 +310,7 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
     }
   }
 
-  async function save(
-    body: Record<string, unknown>,
-    key: string,
-    success: string,
-  ) {
+  const save: OwnerSave = async (body, key, success) => {
     if (busy) return;
     setPendingAction(key);
     setError("");
@@ -185,13 +326,13 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
       if (!response.ok)
         throw new Error(result.error || "Could not save the change.");
       setData(await refresh());
-      setFeedback(success);
+      setFeedback(typeof success === "function" ? success(result) : success);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please try again.");
     } finally {
       setPendingAction(null);
     }
-  }
+  };
 
   function changePage(next: number) {
     setLoading(true);
@@ -202,8 +343,14 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
     setPage(next);
   }
 
-  const totalOrders =
-    data?.counts.reduce((sum, count) => sum + count.count, 0) ?? 0;
+  const visibleCounts =
+    data?.counts.filter(
+      ({ status }) => showCancelled || status !== "cancelled",
+    ) ?? [];
+  const visibleOrders = visibleCounts.reduce(
+    (sum, { count }) => sum + count,
+    0,
+  );
   const paidOrders =
     data?.counts.find((count) => count.status === "paid")?.count ?? 0;
   const availableStock =
@@ -216,8 +363,10 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
   const metrics = [
     {
       label: live ? "Total orders" : "Total test orders",
-      value: totalOrders,
-      detail: "Across all order statuses",
+      value: visibleOrders,
+      detail: showCancelled
+        ? "Includes cancelled checkouts"
+        : "Excludes cancelled checkouts",
       icon: ShoppingBag,
     },
     {
@@ -348,12 +497,46 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
         ) : section === "orders" ? (
           <>
             <div className={styles.orderSummary}>
-              <span>{totalOrders.toLocaleString()} orders</span>
-              {data.counts.map(({ status, count }) => (
+              <span>{visibleOrders.toLocaleString()} orders</span>
+              {visibleCounts.map(({ status, count }) => (
                 <span key={status}>
                   <StatusBadge status={status} /> {count.toLocaleString()}
                 </span>
               ))}
+              <label className={styles.cancelledToggle}>
+                <input
+                  type="checkbox"
+                  checked={showCancelled}
+                  disabled={busy}
+                  onChange={(event) => {
+                    changePage(0);
+                    setShowCancelled(event.target.checked);
+                  }}
+                />
+                Show cancelled checkouts
+              </label>
+            </div>
+            <div className={styles.orderControls}>
+              <p>
+                {data.ordersPaused
+                  ? "New checkouts are paused. Existing checkout sessions can still complete."
+                  : "Pause new checkouts while you are away. Existing checkout sessions can still complete."}
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => {
+                  const paused = !data.ordersPaused;
+                  save(
+                    { action: "pause-orders", paused },
+                    "pause-orders",
+                    paused ? "New checkouts paused." : "New checkouts resumed.",
+                  );
+                }}
+              >
+                {data.ordersPaused ? "Resume new orders" : "Pause new orders"}
+              </Button>
             </div>
             {data.orders.length === 0 ? (
               <div className={styles.empty}>
@@ -392,6 +575,16 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
                   <tbody>
                     {data.orders.map((order) => {
                       const expanded = expandedOrder === order.id;
+                      const fulfillment =
+                        fulfillmentOptions[
+                          order.quote.fulfillment ?? "shipping"
+                        ];
+                      const address = shippingAddressLines(
+                        order.shipping_details,
+                      );
+                      const name =
+                        order.customer_details?.name ||
+                        (live ? "Name unavailable" : "Test customer");
                       const itemCount = order.quote.lines.reduce(
                         (sum, line) => sum + line.quantity,
                         0,
@@ -409,8 +602,7 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
                             </td>
                             <td className={styles.customerColumn}>
                               <span className={styles.customerName}>
-                                {order.customer_details?.name ||
-                                  "Test customer"}
+                                {name}
                               </span>
                               <span className={styles.secondary}>
                                 {order.customer_details?.email ||
@@ -471,20 +663,73 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
                                   <div>
                                     <h3>Order items</h3>
                                     <ul className={styles.items}>
-                                      {order.quote.lines.map((line) => (
-                                        <li key={line.variantId}>
-                                          <span>
-                                            {productName(line.productSlug)}{" "}
-                                            <span className={styles.muted}>
-                                              × {line.quantity}
+                                      {order.quote.lines.map((line) => {
+                                        const variant = variants.find(
+                                          (entry) =>
+                                            entry.id === line.variantId,
+                                        );
+                                        const [, size, dietary] =
+                                          line.variantId.split(":");
+                                        const detail = [
+                                          variant?.size ?? size,
+                                          variant?.dietary ?? dietary,
+                                        ]
+                                          .filter(Boolean)
+                                          .join(" · ");
+                                        return (
+                                          <li key={line.variantId}>
+                                            <span>
+                                              {productName(line.productSlug)} ×{" "}
+                                              {line.quantity}
+                                              <span
+                                                className={styles.secondary}
+                                              >
+                                                {detail || line.variantId}
+                                              </span>
                                             </span>
-                                          </span>
-                                          <strong>
-                                            {money(line.lineTotalCents / 100)}
-                                          </strong>
-                                        </li>
-                                      ))}
+                                            <strong>
+                                              {money(line.lineTotalCents / 100)}
+                                            </strong>
+                                          </li>
+                                        );
+                                      })}
                                     </ul>
+                                    <dl className={styles.orderTotals}>
+                                      <div>
+                                        <dt>Subtotal</dt>
+                                        <dd>
+                                          {money(
+                                            order.quote.subtotalCents / 100,
+                                          )}
+                                        </dd>
+                                      </div>
+                                      <div>
+                                        <dt>Shipping</dt>
+                                        <dd>
+                                          {money(
+                                            (order.quote.shippingCents ?? 0) /
+                                              100,
+                                          )}
+                                        </dd>
+                                      </div>
+                                      <div>
+                                        <dt>Tax</dt>
+                                        <dd>
+                                          {money(
+                                            (order.quote.taxCents ?? 0) / 100,
+                                          )}
+                                        </dd>
+                                      </div>
+                                      <div>
+                                        <dt>Total</dt>
+                                        <dd>
+                                          {money(
+                                            (order.quote.totalCents ??
+                                              order.quote.subtotalCents) / 100,
+                                          )}
+                                        </dd>
+                                      </div>
+                                    </dl>
                                     <p className={styles.muted}>
                                       Placed{" "}
                                       {new Date(
@@ -493,63 +738,32 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
                                     </p>
                                   </div>
                                   <div>
-                                    <h3>Customer & shipping</h3>
-                                    <p>
-                                      {order.customer_details?.name ||
-                                        "Test customer"}
-                                    </p>
+                                    <h3>Customer & fulfillment</h3>
+                                    <p>{name}</p>
                                     {order.customer_details?.email && (
                                       <p className={styles.breakWord}>
                                         {order.customer_details.email}
                                       </p>
                                     )}
-                                    {order.shipping_details ? (
-                                      <p className={styles.shipping}>
-                                        {order.shipping_details.name}
-                                        <br />
-                                        {Object.values(
-                                          order.shipping_details.address || {},
-                                        )
-                                          .filter(Boolean)
-                                          .join(", ")}
-                                      </p>
-                                    ) : (
-                                      <p className={styles.muted}>
-                                        No shipping details provided.
-                                      </p>
+                                    {order.customer_details?.phone && (
+                                      <p>{order.customer_details.phone}</p>
                                     )}
-                                    {order.fulfilled_at ? (
-                                      <p className={styles.fulfilled}>
-                                        <Check size={16} aria-hidden="true" />
-                                        {live
-                                          ? "Fulfilled"
-                                          : "Fulfilled in sandbox"}
-                                      </p>
-                                    ) : (
-                                      order.status === "paid" && (
-                                        <Button
-                                          size="sm"
-                                          disabled={busy}
-                                          className={styles.fulfillButton}
-                                          onClick={() =>
-                                            save(
-                                              {
-                                                action: "fulfill",
-                                                id: order.id,
-                                              },
-                                              order.id,
-                                              "Test order marked fulfilled.",
-                                            )
-                                          }
-                                        >
-                                          {pendingAction === order.id
-                                            ? "Saving…"
-                                            : live
-                                              ? "Mark order fulfilled"
-                                              : "Mark test order fulfilled"}
-                                        </Button>
-                                      )
-                                    )}
+                                    <p className={styles.shipping}>
+                                      <strong>{fulfillment.label}</strong>
+                                      {address.map((line, index) => (
+                                        <Fragment key={index}>
+                                          <br />
+                                          {line}
+                                        </Fragment>
+                                      ))}
+                                    </p>
+                                    <OrderFulfillment
+                                      order={order}
+                                      busy={busy}
+                                      saving={pendingAction === order.id}
+                                      live={live}
+                                      save={save}
+                                    />
                                   </div>
                                 </div>
                               </td>
@@ -580,7 +794,7 @@ export function OwnerDashboard({ live = false }: { live?: boolean }) {
                 <Button
                   variant="outline"
                   size="sm"
-                  disabled={data.orders.length < 25 || busy}
+                  disabled={(page + 1) * 25 >= visibleOrders || busy}
                   onClick={() => changePage(page + 1)}
                 >
                   Next orders

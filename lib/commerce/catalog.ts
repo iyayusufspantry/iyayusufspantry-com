@@ -38,6 +38,7 @@ export type Quote = {
   shippingCents?: number;
   taxCents?: number;
   totalCents?: number;
+  fulfillment?: FulfillmentMethod;
 };
 
 export class CommerceError extends Error {
@@ -140,3 +141,4 @@ export function quoteCart(
     );
   return { currency: "USD", lines, subtotalCents };
 }
+import type { FulfillmentMethod } from "./fulfillment";

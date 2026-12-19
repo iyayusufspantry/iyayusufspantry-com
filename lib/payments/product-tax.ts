@@ -65,20 +65,20 @@ export const productTax: Readonly<Record<string, ProductTax>> = {
     category: "Non-Carbonated Soft Drinks - 0% Fruit or Vegetable juice",
   },
   "classic-chin-chin": {
-    review:
-      "The 9.5 oz jar contains four servings. Confirm Texas bakery-item or prepared-food treatment for the pantry's fried dough.",
+    code: "txcd_40040000",
+    category: "Food for Non-Immediate Consumption",
   },
   donkwa: {
-    review:
-      "The 10 oz jar contains four servings. Confirm Texas treatment of the pantry's cornmeal and peanut bites under the prepared-food rule.",
+    code: "txcd_40040000",
+    category: "Food for Non-Immediate Consumption",
   },
   kulikuli: {
-    review:
-      "The 6.5 oz jar contains four servings. Confirm Texas treatment of the pantry's seasoned ground-peanut snack under the prepared-food rule.",
+    code: "txcd_40040000",
+    category: "Food for Non-Immediate Consumption",
   },
   "lightly-salted-roasted-groundnut": {
-    review:
-      "The 11.5 oz jar contains four servings. Confirm the snack-item treatment applies when the pantry roasts and salts the peanuts itself.",
+    code: "txcd_40040017",
+    category: "Nuts and Seeds, Processed",
   },
 };
 

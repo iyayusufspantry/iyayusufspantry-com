@@ -30,6 +30,7 @@ import type { Recipe } from "@/data/recipes";
 import type { Post } from "@/data/posts";
 import { cn } from "@/lib/utils";
 import { type BrandPhoto } from "@/data/brand-assets";
+import { findVariant } from "@/lib/commerce/catalog";
 
 const icons = {
   snacks: Cookie,
@@ -221,14 +222,36 @@ export function CategoryCard({
 export function ProductCard({
   product,
   index = 0,
+  inStockVariantIds,
 }: {
   product: Product;
   index?: number;
+  inStockVariantIds?: ReadonlySet<string>;
 }) {
-  const { categories, productGalleries, copy: allCopy } = useContent();
+  const {
+    categories,
+    productGalleries,
+    variants,
+    copy: allCopy,
+  } = useContent();
   const copy = allCopy["components/catalog.tsx"];
 
   const add = useAddToCart();
+  const defaultVariant = findVariant(
+    variants,
+    product.slug,
+    product.sizes?.[0] ?? "Standard",
+    product.dietary?.[0] ?? "Standard",
+  );
+  const soldOut =
+    inStockVariantIds &&
+    !variants.some(
+      ({ productSlug, id, active }) =>
+        active && productSlug === product.slug && inStockVariantIds.has(id),
+    );
+  const needsSelection =
+    inStockVariantIds &&
+    (!defaultVariant || !inStockVariantIds.has(defaultVariant.id));
   return (
     <article className="product-card">
       <Link
@@ -268,26 +291,46 @@ export function ProductCard({
           {" "}
           {copy["copy-8"]} <ArrowUpRight size={13} />
         </Link>
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label={copy["template-4"].replaceAll(
-            "{0}",
-            String(product.name),
-          )}
-          onClick={() => add(product)}
-        >
-          <Plus size={14} /> {copy["copy-9"]}{" "}
-        </Button>
+        {soldOut ? (
+          <span className="text-xs font-medium">Out of stock</span>
+        ) : needsSelection ? (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/shop/${product.slug}`}>Choose a size or option</Link>
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label={copy["template-4"].replaceAll(
+              "{0}",
+              String(product.name),
+            )}
+            onClick={() => add(product)}
+          >
+            <Plus size={14} /> {copy["copy-9"]}{" "}
+          </Button>
+        )}
       </div>
     </article>
   );
 }
-export function ProductGrid({ items }: { items: Product[] }) {
+export function ProductGrid({
+  items,
+  inStockVariantIds,
+}: {
+  items: Product[];
+  inStockVariantIds?: string[];
+}) {
+  const inStock = inStockVariantIds && new Set(inStockVariantIds);
   return (
     <div className="product-grid">
       {items.map((p, i) => (
-        <ProductCard key={p.slug} product={p} index={i} />
+        <ProductCard
+          key={p.slug}
+          product={p}
+          index={i}
+          inStockVariantIds={inStock}
+        />
       ))}
     </div>
   );

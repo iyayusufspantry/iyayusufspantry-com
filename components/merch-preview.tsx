@@ -12,10 +12,13 @@ import type { SiteContent } from "@/lib/content/types";
 
 export function MerchPreview({
   items,
+  inStockVariantIds,
 }: {
   items: SiteContent["merchPreviews"];
+  inStockVariantIds?: string[];
 }) {
   const { products, variants } = useContent();
+  const inStock = inStockVariantIds && new Set(inStockVariantIds);
   const hasSaleItems = items.some((item) =>
     variants.some(
       (variant) => variant.productSlug === item.slug && variant.active,
@@ -38,6 +41,7 @@ export function MerchPreview({
             variants={variants.filter(
               (variant) => variant.productSlug === item.slug && variant.active,
             )}
+            inStock={inStock}
           />
         ))}
       </div>
@@ -49,14 +53,17 @@ function MerchCard({
   item,
   product,
   variants,
+  inStock,
 }: {
   item: SiteContent["merchPreviews"][number];
   product?: Product;
   variants: Variant[];
+  inStock?: ReadonlySet<string>;
 }) {
   const [variantId, setVariantId] = useState("");
   const selected =
     variants.find((variant) => variant.id === variantId) ?? variants[0];
+  const soldOut = selected && inStock?.has(selected.id) === false;
   const add = useAddToCart();
   return (
     <article className="merch-preview-card">
@@ -90,10 +97,12 @@ function MerchCard({
               {variants.map((variant) => (
                 <option key={variant.id} value={variant.id}>
                   {variant.size}
+                  {inStock?.has(variant.id) === false ? " (out of stock)" : ""}
                 </option>
               ))}
             </select>
             <Button
+              disabled={soldOut}
               onClick={() => add(product, 1, selected.size, selected.dietary)}
               aria-label={`Add ${item.name} to bag`}
             >

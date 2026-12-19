@@ -5,6 +5,10 @@ import { BodyTooLarge, privateHeaders, readBody } from "@/lib/payments/http";
 import { payments } from "@/lib/payments/runtime";
 import { limitForm } from "@/lib/operations/http";
 import { OperationError } from "@/lib/operations/validation";
+import {
+  getCheckoutSession,
+  parseFulfillment,
+} from "@/lib/payments/fulfillment";
 
 export const runtime = "nodejs";
 export async function POST(request: Request) {
@@ -25,7 +29,9 @@ export async function POST(request: Request) {
       !body ||
       typeof body !== "object" ||
       Array.isArray(body) ||
-      Object.keys(body).some((key) => !["items", "requestId"].includes(key)) ||
+      Object.keys(body).some(
+        (key) => !["items", "requestId", "fulfillment"].includes(key),
+      ) ||
       typeof body.requestId !== "string" ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
         body.requestId,
@@ -40,17 +46,14 @@ export async function POST(request: Request) {
       variants,
       config.origin,
       Object.fromEntries(products.map((p) => [p.slug, p.name])),
+      parseFulfillment(body.fulfillment),
     );
     if (order.status !== "pending")
       return reply(409, "This checkout has ended. Start a new checkout.");
     // Stripe retains idempotency keys for at least 24h. Never recreate an older request.
     if (Date.now() - new Date(order.created_at).getTime() > 23 * 3600000)
       return reply(409, "This checkout has expired. Start a new checkout.");
-    const session = order.session_id
-      ? await stripe.checkout.sessions.retrieve(order.session_id)
-      : await stripe.checkout.sessions.create(order.stripe_params, {
-          idempotencyKey: `checkout-${order.id}`,
-        });
+    const session = await getCheckoutSession(stripe, order);
     await store.attachSession(order.id, session);
     if (session.status !== "open" || !session.url)
       return reply(409, "This checkout has ended. Start a new checkout.");

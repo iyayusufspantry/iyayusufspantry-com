@@ -187,6 +187,23 @@
   color: var(--brand-ink);
   font-weight: 600;
 }
+.cancelledToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.orderControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--brand-border);
+  color: var(--brand-muted);
+  font-size: 12px;
+}
 .badge {
   display: inline-flex;
   align-items: center;
@@ -317,6 +334,22 @@
   white-space: nowrap;
   font-weight: 600;
 }
+.orderTotals {
+  display: grid;
+  gap: 5px;
+  margin-block: 0 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--brand-border);
+  font-size: 12px;
+}
+.orderTotals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.orderTotals > div:last-child {
+  font-weight: 700;
+}
 .muted {
   color: var(--brand-muted);
   font-size: 12px;
@@ -337,6 +370,30 @@
 }
 .fulfillButton {
   margin-top: 14px;
+}
+.shipmentForm {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+.shipmentForm label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.shipmentForm input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--brand-border);
+  border-radius: 6px;
+  background: #fff;
+}
+.shipmentActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .pagination {
   display: flex;
@@ -610,6 +667,9 @@
   .orderSummary {
     gap: 8px 12px;
     padding: 12px 16px;
+  }
+  .orderControls {
+    padding-inline: 16px;
   }
   .customerColumn,
   .dateColumn {

@@ -25,6 +25,7 @@ export async function GET(request: Request) {
         reference: order.id,
         totalCents: order.quote.totalCents ?? order.quote.subtotalCents,
         currency: order.quote.currency,
+        fulfillment: order.quote.fulfillment,
       },
       { headers: privateHeaders },
     );

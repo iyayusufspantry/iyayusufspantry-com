@@ -9,6 +9,14 @@ import { PaymentStore } from "../lib/payments/store";
 import { reconcilePayments } from "../lib/payments/reconcile";
 import { receiveWebhook } from "../lib/payments/http";
 import { paymentConfig, checkoutEnabled } from "../lib/payments/config";
+import {
+  getCheckoutSession,
+  parseFulfillment,
+} from "../lib/payments/fulfillment";
+import {
+  checkoutPaused,
+  setCheckoutPaused,
+} from "../lib/payments/checkout-controls";
 import type { Variant } from "../lib/commerce/catalog";
 
 loadEnvConfig(process.cwd());
@@ -35,7 +43,11 @@ const variant: Variant = {
 function catalog() {
   return [{ ...variant, id: randomUUID() }];
 }
-async function reserve(quantity = 2, variants = catalog(), id = randomUUID()) {
+async function reserve(
+  quantity = 2,
+  variants = catalog(),
+  id: string = randomUUID(),
+) {
   return store.reserve(
     id,
     [{ variantId: variants[0].id, quantity }],
@@ -97,6 +109,136 @@ before(async () => {
   const sql = await readFile("lib/payments/schema.sql", "utf8");
   await pool.query(sql.replaceAll("simbiat_checkout_test", schema));
   await pool.query(sql.replaceAll("simbiat_checkout_test", liveSchema));
+});
+
+test("free local delivery enforces ZIP and the current subtotal and keeps the validated address", async () => {
+  const input = {
+    method: "local-delivery",
+    name: "Local Recipient",
+    line1: "123 Sample Way",
+    city: "Manvel",
+    zip: "77578-1234",
+  };
+  assert.throws(
+    () => parseFulfillment({ ...input, zip: "77579" }),
+    /only in ZIP 77578/,
+  );
+  const fulfillment = parseFulfillment(input);
+  const localVariant = {
+    ...variant,
+    id: randomUUID(),
+    productSlug: "i-rock-with-iya-yusufs-pantry-shirt",
+    priceCents: 1000,
+  };
+  await pool.query(
+    `INSERT INTO ${liveSchema}.stock (variant_id, on_hand) VALUES ($1, $2)`,
+    [localVariant.id, 10],
+  );
+  const id = randomUUID();
+  const localOrder = (quantity: number, choice = fulfillment) =>
+    liveStore.reserve(
+      id,
+      [{ variantId: localVariant.id, quantity }],
+      [localVariant],
+      "https://pantry.example",
+      {},
+      choice,
+    );
+  await assert.rejects(localOrder(3), /at least \$40/);
+  const order = await localOrder(4);
+  assert.equal(order.quote.fulfillment, "local-delivery");
+  assert.equal(order.quote.subtotalCents, 4000);
+  assert.equal(order.quote.shippingCents, 0);
+  assert.deepEqual(
+    order.shipping_details?.address,
+    "address" in fulfillment ? fulfillment.address : undefined,
+  );
+  assert.equal(order.stripe_params.shipping_address_collection, undefined);
+  assert.equal(order.stripe_params.automatic_tax?.enabled, true);
+  assert.equal((await localOrder(4)).id, order.id);
+  await assert.rejects(
+    localOrder(4, parseFulfillment({ ...input, city: "Another City" })),
+    /bag changed/i,
+  );
+  const payment = liveEvent(order);
+  assert.equal(await liveStore.processEvent(payment), "processed");
+  const settled = await liveStore.findSession(
+    `cs_live_${order.id.replaceAll("-", "")}`,
+  );
+  assert.equal(settled.status, "paid");
+  assert.deepEqual(settled.shipping_details, order.shipping_details);
+});
+
+test("pickup uses a saved private tax location without asking for shipping", async () => {
+  const previous = process.env.STRIPE_PICKUP_ADDRESS_LINE1;
+  delete process.env.STRIPE_PICKUP_ADDRESS_LINE1;
+  try {
+    assert.throws(
+      () => parseFulfillment({ method: "pickup" }),
+      /Local pickup is unavailable/,
+    );
+    process.env.STRIPE_PICKUP_ADDRESS_LINE1 = "20 Private Example Way";
+    const pickup = parseFulfillment({ method: "pickup" });
+    const localVariant = {
+      ...variant,
+      id: randomUUID(),
+      productSlug: "i-rock-with-iya-yusufs-pantry-shirt",
+    };
+    await pool.query(
+      `INSERT INTO ${liveSchema}.stock (variant_id, on_hand) VALUES ($1, $2)`,
+      [localVariant.id, 10],
+    );
+    const order = await liveStore.reserve(
+      randomUUID(),
+      [{ variantId: localVariant.id, quantity: 1 }],
+      [localVariant],
+      "https://pantry.example",
+      {},
+      pickup,
+    );
+    assert.equal(order.quote.fulfillment, "pickup");
+    assert.equal(order.quote.shippingCents, 0);
+    assert.equal(order.shipping_details, null);
+    const stripeClient = {
+      customers: {
+        create: async (
+          params: Stripe.CustomerCreateParams,
+          options: Stripe.RequestOptions,
+        ) => {
+          assert.ok(params.shipping);
+          assert.equal(params.shipping.address.line1, "20 Private Example Way");
+          assert.equal(
+            options.idempotencyKey,
+            `checkout-tax-location-${order.id}`,
+          );
+          return { id: "cus_test_pickup" };
+        },
+      },
+      checkout: {
+        sessions: {
+          create: async (
+            params: Stripe.Checkout.SessionCreateParams,
+            options: Stripe.RequestOptions,
+          ) => {
+            assert.equal(params.customer, "cus_test_pickup");
+            assert.equal(params.customer_update?.address, "never");
+            assert.equal(params.shipping_address_collection, undefined);
+            assert.equal(params.shipping_options, undefined);
+            assert.ok(!JSON.stringify(params).includes("Private Example"));
+            assert.equal(options.idempotencyKey, `checkout-${order.id}`);
+            return { id: "cs_live_mocked" };
+          },
+        },
+      },
+    } as unknown as Stripe;
+    assert.equal(
+      (await getCheckoutSession(stripeClient, order)).id,
+      "cs_live_mocked",
+    );
+  } finally {
+    if (previous === undefined) delete process.env.STRIPE_PICKUP_ADDRESS_LINE1;
+    else process.env.STRIPE_PICKUP_ADDRESS_LINE1 = previous;
+  }
 });
 
 test("reconciliation rotates unresolved orders and recovers an expired reservation", async () => {
@@ -277,14 +419,7 @@ test("live checkout never seeds sample stock and calculates approved shipping se
 });
 
 test("unreviewed and new live products reject the entire mixed cart without reserving stock", async () => {
-  for (const slug of [
-    "classic-chin-chin",
-    "donkwa",
-    "kulikuli",
-    "lightly-salted-roasted-groundnut",
-    "new-product",
-    "toString",
-  ]) {
+  for (const slug of ["new-product", "toString"]) {
     const id = randomUUID();
     const items = [
       { ...variant, id: randomUUID(), productSlug: "palm-oil" },
@@ -325,6 +460,63 @@ test("unreviewed and new live products reject the entire mixed cart without rese
       { on_hand: 10, reserved: 0 },
     ]);
   }
+});
+
+test("checkout pause blocks new orders and preserves existing checkout retries", async () => {
+  const variants = catalog();
+  const existing = await reserve(1, variants);
+  await setCheckoutPaused(pool, schema, true, "owner-test");
+  try {
+    assert.equal(await checkoutPaused(pool, schema), true);
+    assert.equal((await reserve(1, variants, existing.id)).id, existing.id);
+    await assert.rejects(reserve(1, variants), { code: "ORDERS_PAUSED" });
+    const { rows } = await pool.query(
+      `SELECT reserved FROM ${schema}.stock WHERE variant_id=$1`,
+      [variants[0].id],
+    );
+    assert.equal(rows[0].reserved, 1);
+  } finally {
+    await setCheckoutPaused(pool, schema, false, "owner-test");
+  }
+  assert.equal((await reserve(1, variants)).status, "pending");
+});
+
+test("the four confirmed snack products can be reserved in live checkout", async () => {
+  const expected = {
+    "classic-chin-chin": "txcd_40040000",
+    donkwa: "txcd_40040000",
+    kulikuli: "txcd_40040000",
+    "lightly-salted-roasted-groundnut": "txcd_40040017",
+  };
+  const variants = Object.keys(expected).map((productSlug) => ({
+    ...variant,
+    id: randomUUID(),
+    productSlug,
+  }));
+  for (const { id } of variants) {
+    await pool.query(
+      `INSERT INTO ${liveSchema}.stock(variant_id,on_hand) VALUES($1,2)`,
+      [id],
+    );
+  }
+  const order = await liveStore.reserve(
+    randomUUID(),
+    variants.map(({ id }) => ({ variantId: id, quantity: 1 })),
+    variants,
+    "https://pantry.example",
+    Object.fromEntries(
+      variants.map(({ productSlug }) => [productSlug, productSlug]),
+    ),
+  );
+  assert.deepEqual(
+    Object.fromEntries(
+      order.stripe_params.line_items!.map(({ price_data }) => [
+        price_data!.product_data!.name.split(" (")[0],
+        price_data!.product_data!.tax_code,
+      ]),
+    ),
+    expected,
+  );
 });
 
 test("mixed live carts preserve distinct product tax codes and free-shipping threshold", async () => {

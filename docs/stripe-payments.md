@@ -2,6 +2,12 @@
 
 October 31 update: [live checkout preparation](stripe-live-readiness-2026-10-31.md) is implemented and deployed alongside the preserved sandbox. Separate credentials, stock/orders and webhook routes are in place, and a genuine unpaid live session-expiration check passed. Public sales remain gated pending tax decisions. The sandbox-only restrictions below describe the original test flow; current configuration supports explicit `STRIPE_PAYMENT_MODE=live` with a live key and separate signing secret. See the current readiness record for activation requirements and validation.
 
+## Local fulfillment
+
+Free local delivery requires a merchandise subtotal of at least $40 and a delivery address in Texas ZIP 77578. The schedule is Sunday and Monday, 10 am–6 pm Central. Free pickup is Friday and Saturday, 10 am–6 pm Central in Manvel, TX 77578. Configure the confirmed pickup street in the server-only `STRIPE_PICKUP_ADDRESS_LINE1` environment variable to enable pickup checkout. The pantry shares the pickup address directly with the customer after payment.
+
+Run the payments schema setup before deploying the checkout changes. If the Stripe API key is restricted, allow it to create Customers for local checkout in addition to Checkout Sessions. Local orders use a saved Stripe Customer address for tax and collect billing details at payment. Test both local options using the sandbox before enabling them for customers. [Stripe Tax address rules](https://docs.stripe.com/tax/checkout/page)
+
 The app has a test-only Stripe-hosted checkout, PostgreSQL order/stock persistence, and a signed webhook at `POST /api/stripe/webhook`. Live keys and live events are rejected. Shipping and tax are explicitly $0 **for sandbox testing only**. Nothing in this change enables live sales.
 
 ## Start locally

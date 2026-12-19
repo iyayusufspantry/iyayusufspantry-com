@@ -19,6 +19,7 @@ import {
 } from "@/components/catalog";
 import { Newsletter } from "@/components/site-shell";
 import { newsletterEnabled } from "@/lib/operations/runtime";
+import { inStockVariantIds } from "@/lib/payments/public-stock";
 import { StoryInvitation } from "@/components/story-form";
 import {
   HomeHighlights,
@@ -29,6 +30,10 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  const [content, inStock] = await Promise.all([
+    getContent(),
+    inStockVariantIds(),
+  ]);
   const {
     featured,
     categories,
@@ -39,7 +44,7 @@ export default async function Home() {
     recipePhotos,
     journalPhotos,
     copy: allCopy,
-  } = await getContent();
+  } = content;
   const copy = allCopy["app/page.tsx"];
   const recipe = recipes.find((item) => featured.recipes.includes(item.slug));
   const sourcing =
@@ -198,6 +203,7 @@ export default async function Home() {
           action={copy["copy-26"]}
         />
         <ProductGrid
+          inStockVariantIds={inStock}
           items={featured.products.flatMap((slug) =>
             products.filter((p) => p.slug === slug),
           )}

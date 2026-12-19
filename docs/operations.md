@@ -37,6 +37,8 @@ Configure these server-only variables as needed:
 | `EMAIL_FROM`                  | Approved sender on a verified sending domain, for example `Pantry <hello@your-domain.example>`.                                           |
 | `EMAIL_DELIVERY_ENABLED=true` | Explicitly enables outbound email. Leave unset until the provider and sender are ready.                                                   |
 | `CONTACT_NOTIFICATION_EMAIL`  | Optional business inbox to notify about saved contact messages. Without it, messages still appear in `/owner`.                            |
+| `OWNER_ORDER_NOTIFICATION_EMAIL` | Owner inbox that receives order details once a live order is paid. Use the owner's confirmed inbox.                                     |
+| `STRIPE_PICKUP_ADDRESS_LINE1` | Private Manvel pickup street address for Stripe Tax. Online pickup becomes available when configured.                                   |
 | `SANDBOX_ORDER_EMAILS=true`   | Optional test-payment receipts.                                                                                                           |
 | `EMAIL_TEST_RECIPIENTS`       | Comma-separated addresses allowed to receive sandbox order receipts. Other test/customer addresses are never emailed by this flow.        |
 | `CRON_SECRET`                 | Random bearer token protecting the maintenance endpoint.                                                                                  |
@@ -62,8 +64,9 @@ Deployment configuration and sandbox acceptance testing come first. Live checkou
 
 Sign in with an allowlisted Clerk account and visit `/owner`. Every data endpoint repeats the server-side ownership check. Unauthenticated API requests receive 401; authenticated non-owners receive 403. Owner responses are not cached.
 
-- Review saved sandbox orders in pages of 25. Customer/shipping details appear only in this protected view.
-- Mark a **paid** test order fulfilled. Repeated clicks are idempotent. This records a sandbox workflow change, not an actual shipment.
+- Review orders in pages of 25. Enable **Show cancelled checkouts** to include abandoned checkouts. Expand an order to see its items, address and payment breakdown.
+- For a shipped order, enter the carrier and tracking number before marking the order fulfilled. To update an already-fulfilled order, save the tracking details and optionally email them to the customer. Sandbox fulfillment leaves the customer email queue untouched.
+- Use **Pause new orders** in the Orders tab to stop new checkouts during a break. Checkout sessions already started may finish. Use **Resume new orders** when the store reopens.
 - Edit sample stock. Reservations are protected, and stale edits return a conflict rather than overwriting concurrent checkout changes. Stock and fulfillment changes record the actor in an audit table.
 - Read the latest 100 contact messages and mark them handled. Reply through the business mailbox; the dashboard does not impersonate a mail client.
 - Review subscriber and email-queue counts. Download up to 10,000 confirmed subscribers via the protected CSV export. Pending and unsubscribed addresses are excluded.

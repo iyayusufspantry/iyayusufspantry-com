@@ -9,7 +9,15 @@ import {
   type Variant,
 } from "../commerce/catalog";
 import { sampleStock } from "../commerce/sample";
+import {
+  fulfillmentOptions,
+  localDeliveryMinimumCents,
+  shippingCentsFor,
+} from "../commerce/fulfillment";
 import { productTaxCode } from "./product-tax";
+import { checkoutPaused, ordersPausedMessage } from "./checkout-controls";
+import type { Fulfillment, LocalAddress } from "./fulfillment";
+import type { CustomerDetails, ShippingDetails } from "./order-details";
 
 export type PaymentOrder = {
   id: string;
@@ -20,7 +28,10 @@ export type PaymentOrder = {
   session_id: string | null;
   checkout_url: string | null;
   payment_id: string | null;
-  customer_details?: { email?: string | null } | null;
+  customer_details?: CustomerDetails | null;
+  shipping_details?: ShippingDetails | null;
+  fulfillment_tax_address?: LocalAddress | null;
+  paid_at?: Date | null;
   created_at: Date;
 };
 
@@ -69,12 +80,24 @@ export class PaymentStore {
     variants: Variant[],
     origin: string,
     names: Record<string, string>,
+    fulfillment: Fulfillment = { method: "shipping" },
   ) {
     const items = parseSelections(input).sort((a, b) =>
       a.variantId.localeCompare(b.variantId),
     );
     const hash = createHash("sha256")
-      .update(JSON.stringify(items))
+      .update(
+        JSON.stringify(
+          fulfillment.method === "shipping"
+            ? items
+            : [
+                items,
+                fulfillment.method === "pickup"
+                  ? fulfillment.method
+                  : fulfillment,
+              ],
+        ),
+      )
       .digest("hex");
     return this.transaction(async (db) => {
       // Serialize duplicate requests even before their order row exists.
@@ -93,6 +116,8 @@ export class PaymentStore {
           );
         return existing.rows[0];
       }
+      if (await checkoutPaused(db, this.schema, true))
+        throw new CommerceError("ORDERS_PAUSED", ordersPausedMessage);
       const available: Record<string, number> = {};
       const seed = sampleStock(variants);
       for (const item of items) {
@@ -114,7 +139,21 @@ export class PaymentStore {
         available[item.variantId] = stock.rows[0]?.available ?? 0;
       }
       const quote = quoteCart(items, variants, available);
-      const shippingCents = this.live && quote.subtotalCents < 6000 ? 699 : 0;
+      const method = fulfillment.method;
+      if (
+        method === "local-delivery" &&
+        quote.subtotalCents < localDeliveryMinimumCents
+      )
+        throw new CommerceError(
+          "DELIVERY_MINIMUM",
+          "Free local delivery requires at least $40 in items before tax.",
+        );
+      if (method !== "shipping") quote.fulfillment = method;
+      const shippingCents = shippingCentsFor(
+        quote.subtotalCents,
+        method,
+        this.live,
+      );
       if (this.live)
         Object.assign(quote, {
           shippingCents,
@@ -149,11 +188,13 @@ export class PaymentStore {
             },
           },
         })),
-        shipping_address_collection: { allowed_countries: ["US"] },
+        ...(method === "shipping"
+          ? { shipping_address_collection: { allowed_countries: ["US"] } }
+          : {}),
         automatic_tax: { enabled: this.live },
-        ...(this.live
+        ...(this.live ? { billing_address_collection: "required" } : {}),
+        ...(this.live && method === "shipping"
           ? {
-              billing_address_collection: "required" as const,
               shipping_options: [
                 {
                   shipping_rate_data: {
@@ -170,14 +211,17 @@ export class PaymentStore {
           : {}),
         custom_text: {
           submit: {
-            message: this.live
-              ? "US delivery. Your final shipping and tax are shown before payment."
-              : "Sandbox test only. No goods will be shipped. Shipping and tax are $0 for this test.",
+            message: !this.live
+              ? "Sandbox test only. No goods will be shipped. Shipping and tax are $0 for this test."
+              : method === "shipping"
+                ? "US delivery. Your final shipping and tax are shown before payment."
+                : fulfillmentOptions[method].label +
+                  ". Any applicable tax is shown before payment.",
           },
         },
         expires_at: Math.floor(Date.now() / 1000) + 3600,
         success_url: `${origin}/order-confirmation?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/checkout?cancelled=1`,
+        cancel_url: `${origin}/checkout?cancelled=1${method === "shipping" ? "" : `&fulfillment=${method}`}`,
       };
       for (const line of quote.lines)
         await db.query(
@@ -185,8 +229,17 @@ export class PaymentStore {
           [line.variantId, line.quantity],
         );
       const result = await db.query<PaymentOrder>(
-        `INSERT INTO ${this.schema}.orders (id, cart_hash, quote, stripe_params) VALUES ($1,$2,$3,$4) RETURNING *`,
-        [id, hash, JSON.stringify(quote), JSON.stringify(params)],
+        `INSERT INTO ${this.schema}.orders (id, cart_hash, quote, stripe_params, shipping_details, fulfillment_tax_address) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
+        [
+          id,
+          hash,
+          JSON.stringify(quote),
+          JSON.stringify(params),
+          fulfillment.method === "local-delivery"
+            ? { name: fulfillment.name, address: fulfillment.address }
+            : null,
+          fulfillment.method !== "shipping" ? fulfillment.address : null,
+        ],
       );
       return result.rows[0];
     });
@@ -303,15 +356,15 @@ export class PaymentStore {
             );
         }
         await db.query(
-          `UPDATE ${this.schema}.orders SET status = $2, payment_id = $3, customer_details = $4, shipping_details = $5, quote = $6, updated_at = now() WHERE id = $1`,
+          `UPDATE ${this.schema}.orders SET status = $2, payment_id = $3, customer_details = $4, shipping_details = $5, quote = $6, paid_at = CASE WHEN $2 = 'paid' THEN now() ELSE NULL END, updated_at = now() WHERE id = $1`,
           [
             order.id,
             order.status === "cancelled" ? "review" : "paid",
             paymentId,
             JSON.stringify(session.customer_details),
-            JSON.stringify(
-              session.collected_information?.shipping_details ?? null,
-            ),
+            order.quote.fulfillment === "local-delivery"
+              ? (order.shipping_details ?? null)
+              : (session.collected_information?.shipping_details ?? null),
             JSON.stringify(
               this.live
                 ? {

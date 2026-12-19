@@ -1,6 +1,7 @@
 import { payments } from "@/lib/payments/runtime";
 import { privateHeaders, receiveWebhook } from "@/lib/payments/http";
 import { queueOrderNotification } from "@/lib/payments/notifications";
+import { dispatchMailAfterResponse } from "@/lib/operations/dispatch";
 
 export const runtime = "nodejs";
 export async function POST(request: Request) {
@@ -12,7 +13,11 @@ export async function POST(request: Request) {
       config.webhookSecret,
       async (event) => {
         const result = await store.processEvent(event);
-        if (result !== "ignored") await queueOrderNotification(event, store);
+        if (
+          result !== "ignored" &&
+          (await queueOrderNotification(event, store))
+        )
+          dispatchMailAfterResponse();
         return result;
       },
       true,

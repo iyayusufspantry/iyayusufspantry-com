@@ -39,7 +39,9 @@ export async function GET(request: Request) {
       const result = await reconcilePayments(
         stripe,
         store,
-        (event) => queueOrderNotification(event, store),
+        async (event) => {
+          await queueOrderNotification(event, store);
+        },
         10,
       );
       for (const key of Object.keys(

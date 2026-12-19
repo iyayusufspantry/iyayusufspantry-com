@@ -5,6 +5,11 @@ CREATE TABLE IF NOT EXISTS simbiat_checkout_test.stock (
   on_hand integer NOT NULL CHECK (on_hand >= 0),
   reserved integer NOT NULL DEFAULT 0 CHECK (reserved >= 0 AND reserved <= on_hand)
 );
+CREATE TABLE IF NOT EXISTS simbiat_checkout_test.checkout_controls (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  paused boolean NOT NULL DEFAULT false
+);
+INSERT INTO simbiat_checkout_test.checkout_controls DEFAULT VALUES ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS simbiat_checkout_test.orders (
   id uuid PRIMARY KEY,
   cart_hash text NOT NULL,
@@ -27,6 +32,9 @@ CREATE TABLE IF NOT EXISTS simbiat_checkout_test.events (
 );
 CREATE INDEX IF NOT EXISTS pending_checkout_orders ON simbiat_checkout_test.orders(created_at) WHERE status = 'pending';
 ALTER TABLE simbiat_checkout_test.orders ADD COLUMN IF NOT EXISTS fulfilled_at timestamptz;
+ALTER TABLE simbiat_checkout_test.orders ADD COLUMN IF NOT EXISTS paid_at timestamptz;
+ALTER TABLE simbiat_checkout_test.orders ADD COLUMN IF NOT EXISTS shipment jsonb;
+ALTER TABLE simbiat_checkout_test.orders ADD COLUMN IF NOT EXISTS fulfillment_tax_address jsonb;
 ALTER TABLE simbiat_checkout_test.orders ADD COLUMN IF NOT EXISTS last_reconciled_at timestamptz;
 CREATE TABLE IF NOT EXISTS simbiat_checkout_test.owner_audit (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

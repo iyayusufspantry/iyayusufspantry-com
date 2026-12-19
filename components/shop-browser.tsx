@@ -20,8 +20,10 @@ import {
 } from "@/components/ui/select";
 export function ShopBrowser({
   initialCategory = "All",
+  inStockVariantIds,
 }: {
   initialCategory?: string;
+  inStockVariantIds?: string[];
 }) {
   const {
     products,
@@ -147,9 +149,11 @@ export function ShopBrowser({
       {filtered.some((product) => !product.approved) && (
         <p className="fine-print mb-7"> {copy["copy-13"]} </p>
       )}
-      {previews.length > 0 && <MerchPreview items={previews} />}
+      {previews.length > 0 && (
+        <MerchPreview items={previews} inStockVariantIds={inStockVariantIds} />
+      )}
       {!isMerch && filtered.length ? (
-        <ProductGrid items={filtered} />
+        <ProductGrid items={filtered} inStockVariantIds={inStockVariantIds} />
       ) : !previews.length ? (
         <EmptyState
           title={

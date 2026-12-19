@@ -20,6 +20,7 @@ export default defineConfig({
       STRIPE_LIVE_WEBHOOK_SECRET: "whsec_ui_test_only",
       STRIPE_LIVE_TAX_READY: "true",
       STRIPE_CHECKOUT_ENABLED: "true",
+      STRIPE_PICKUP_ADDRESS_LINE1: "20 Private Example Way",
     },
     reuseExistingServer: false,
     timeout: 60000,

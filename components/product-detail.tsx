@@ -61,7 +61,13 @@ export function ProductVariantSelector({
     </fieldset>
   );
 }
-export function ProductDetail({ product }: { product: Product }) {
+export function ProductDetail({
+  product,
+  inStockVariantIds,
+}: {
+  product: Product;
+  inStockVariantIds?: string[];
+}) {
   const { productGalleries } = useContent();
   const gallery = productGalleries[product.slug] ?? [];
   const { variants } = useContent();
@@ -90,6 +96,9 @@ export function ProductDetail({ product }: { product: Product }) {
       v.dietary === dietary &&
       v.active,
   );
+  const soldOut =
+    selectedVariant &&
+    inStockVariantIds?.includes(selectedVariant.id) === false;
   const category = categories.find((c) => c.slug === product.category)!;
   const recipe = recipes.find((r) => r.slug === product.recipe);
   return (
@@ -172,11 +181,12 @@ export function ProductDetail({ product }: { product: Product }) {
                 onChange={setDietary}
               />
             )}
+          {soldOut && <p className="mt-6 text-sm font-medium">Out of stock</p>}
           <div className="mt-7 flex gap-3">
             <QuantitySelector value={quantity} onChange={setQuantity} />
             <Button
               className="flex-1"
-              disabled={!selectedVariant}
+              disabled={!selectedVariant || soldOut}
               onClick={() => add(product, quantity, size, dietary)}
             >
               <ShoppingBag /> {copy["copy-16"]}{" "}
@@ -185,7 +195,7 @@ export function ProductDetail({ product }: { product: Product }) {
           <Button
             variant="outline"
             className="mt-3 w-full"
-            disabled={!selectedVariant}
+            disabled={!selectedVariant || soldOut}
             onClick={() => {
               add(product, quantity, size, dietary);
               router.push("/checkout");
@@ -243,6 +253,7 @@ export function ProductDetail({ product }: { product: Product }) {
           action={copy["copy-30"]}
         />
         <ProductGrid
+          inStockVariantIds={inStockVariantIds}
           items={products
             .filter((p) => p.slug !== product.slug)
             .sort(

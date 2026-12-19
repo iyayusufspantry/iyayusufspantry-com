@@ -152,6 +152,69 @@ test("live checkout hides test instructions, shows shipping and tax, and retains
   });
 });
 
+test("local checkout shows the schedules and submits only the selected fulfillment details", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    sessionStorage.setItem(
+      "simbiat-scope-cart-v1",
+      JSON.stringify([
+        {
+          key: "classic-chin-chin:Standard:Standard",
+          slug: "classic-chin-chin",
+          size: "Standard",
+          dietary: "Standard",
+          quantity: 6,
+        },
+      ]),
+    ),
+  );
+  const choices: unknown[] = [];
+  await page.route("**/api/checkout/session", async (route) => {
+    choices.push(route.request().postDataJSON().fulfillment);
+    await route.fulfill({
+      status: 503,
+      json: { error: "Retry the same bag." },
+    });
+  });
+  await page.goto("/checkout");
+  const delivery = page.getByRole("radio", { name: /free local delivery/i });
+  const pickup = page.getByRole("radio", { name: /free local pickup/i });
+  await expect(page.getByText(/Sundays and Mondays, 10 am/)).toBeVisible();
+  await expect(page.getByText(/Fridays and Saturdays, 10 am/)).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(
+    "20 Private Example Way",
+  );
+  await delivery.check();
+  await page.getByLabel("Recipient name").fill("Sandbox Recipient");
+  await page.getByLabel("Street address").fill("123 Example Way");
+  await page.getByLabel("City", { exact: true }).fill("Manvel");
+  await page.getByLabel("ZIP code").fill("77579");
+  const pay = page.getByRole("button", { name: "Continue to secure payment" });
+  const checkoutAlert = page.locator(".checkout-section").getByRole("alert");
+  await pay.click();
+  await expect(checkoutAlert).toContainText("only in ZIP 77578");
+  expect(choices).toHaveLength(0);
+  await page.getByLabel("ZIP code").fill("77578");
+  await pay.click();
+  await expect(checkoutAlert).toContainText("Retry the same bag");
+  await pickup.check();
+  await expect(page.getByLabel("Street address")).toHaveCount(0);
+  await pay.click();
+  await expect(checkoutAlert).toContainText("Retry the same bag");
+  expect(choices).toEqual([
+    {
+      method: "local-delivery",
+      name: "Sandbox Recipient",
+      line1: "123 Example Way",
+      line2: "",
+      city: "Manvel",
+      zip: "77578",
+    },
+    { method: "pickup" },
+  ]);
+});
+
 test("live confirmation displays verified full totals without sandbox wording", async ({
   page,
 }) => {

@@ -1,6 +1,10 @@
 import type { ReactElement } from "react";
 import { Link, Section, Text, render, toPlainText } from "react-email";
 import {
+  fulfillmentOptions,
+  type FulfillmentMethod,
+} from "../commerce/fulfillment";
+import {
   EmailButton,
   EmailLayout,
   EmailSignoff,
@@ -27,6 +31,24 @@ export type OrderEmailProps = PreviewProps & {
   reference: string;
   subtotalCents: number;
   currency: string;
+  fulfillment?: FulfillmentMethod;
+};
+type OwnerOrderEmailProps = {
+  reference: string;
+  customer: string[];
+  fulfillment: string;
+  address: string[];
+  items: { name: string; quantity: number; totalCents: number }[];
+  subtotalCents: number;
+  shippingCents: number;
+  taxCents: number;
+  totalCents: number;
+  currency: string;
+};
+type ShipmentEmailProps = {
+  reference: string;
+  carrier: string;
+  trackingNumber: string;
 };
 
 export function NewsletterEmail({
@@ -204,9 +226,14 @@ export function SandboxOrderEmail({
   reference,
   subtotalCents,
   currency,
+  fulfillment,
   previewOnly,
 }: OrderEmailProps) {
   const amount = `${(subtotalCents / 100).toFixed(2)} ${currency.toUpperCase()}`;
+  const localOption =
+    live && fulfillment && fulfillment !== "shipping"
+      ? fulfillmentOptions[fulfillment]
+      : null;
   return (
     <EmailLayout
       preview={
@@ -264,6 +291,13 @@ export function SandboxOrderEmail({
           <strong style={{ color: emailBrand.ink }}>{reference}</strong>
         </Text>
       </Section>
+      {localOption && (
+        <Text style={paragraph}>
+          <strong>{localOption.label}</strong>
+          <br />
+          {localOption.detail}
+        </Text>
+      )}
       <Text style={{ ...paragraph, color: emailBrand.ink, fontWeight: "bold" }}>
         {live
           ? "Keep your order reference for any questions."
@@ -286,9 +320,101 @@ async function renderMessage(element: ReactElement) {
   const html = await render(element);
   return { html, text: toPlainText(html) };
 }
+function OwnerOrderEmail(order: OwnerOrderEmailProps) {
+  const money = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: order.currency,
+  });
+  const amount = (cents: number) => money.format(cents / 100);
+  return (
+    <EmailLayout
+      preview={`Paid order #${order.reference.slice(0, 8)} is ready for fulfillment.`}
+      eyebrow="PANTRY ORDERS"
+      title="You have a new paid order."
+      reason="This notification was sent to the owner inbox for a paid pantry order."
+    >
+      <Text style={paragraph}>Order reference: {order.reference}</Text>
+      <Section style={panel}>
+        {order.items.map(({ name, quantity, totalCents }, index) => (
+          <Text key={index} style={paragraph}>
+            {quantity} × {name} · {amount(totalCents)}
+          </Text>
+        ))}
+        <Text style={paragraph}>
+          Subtotal: {amount(order.subtotalCents)}
+          <br />
+          Shipping: {amount(order.shippingCents)}
+          <br />
+          Tax: {amount(order.taxCents)}
+          <br />
+          <strong>Total: {amount(order.totalCents)}</strong>
+        </Text>
+      </Section>
+      <Text style={paragraph}>
+        <strong>Customer</strong>
+        {order.customer.map((detail, index) => (
+          <span key={index}>
+            <br />
+            {detail}
+          </span>
+        ))}
+      </Text>
+      <Text style={paragraph}>
+        <strong>{order.fulfillment}</strong>
+        {order.address.map((detail, index) => (
+          <span key={index}>
+            <br />
+            {detail}
+          </span>
+        ))}
+      </Text>
+      <EmailButton href={`${emailBrand.origin}/owner`}>
+        Open owner dashboard
+      </EmailButton>
+    </EmailLayout>
+  );
+}
+
+function ShipmentEmail({
+  reference,
+  carrier,
+  trackingNumber,
+}: ShipmentEmailProps) {
+  return (
+    <EmailLayout
+      preview="Your pantry order is on its way. See your tracking details."
+      eyebrow="SHIPMENT TRACKING"
+      title="Your pantry order is on its way."
+      reason="You received this update for a pantry order placed using this email address."
+    >
+      <Text style={paragraph}>
+        Thank you for shopping with Iya Yusuf&apos;s Pantry.
+      </Text>
+      <Section style={panel}>
+        <Text style={paragraph}>
+          Carrier: {carrier}
+          <br />
+          Tracking number: <strong>{trackingNumber}</strong>
+          <br />
+          Order reference: {reference}
+        </Text>
+      </Section>
+      <Text style={paragraph}>
+        Enter the tracking number on the carrier&apos;s website to check your
+        shipment.
+      </Text>
+      <EmailSignoff />
+    </EmailLayout>
+  );
+}
+
 export const newsletterEmail = (props: NewsletterEmailProps) =>
   renderMessage(<NewsletterEmail {...props} />);
 export const contactEmail = (props: ContactEmailProps) =>
   renderMessage(<ContactEmail {...props} />);
 export const sandboxOrderEmail = (props: OrderEmailProps) =>
   renderMessage(<SandboxOrderEmail {...props} />);
+export const ownerOrderEmail = (props: OwnerOrderEmailProps) =>
+  renderMessage(<OwnerOrderEmail {...props} />);
+export const shipmentEmail = (props: ShipmentEmailProps) =>
+  renderMessage(<ShipmentEmail {...props} />);

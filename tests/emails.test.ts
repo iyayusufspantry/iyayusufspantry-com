@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {
   contactEmail,
   newsletterEmail,
+  ownerOrderEmail,
   sandboxOrderEmail,
+  shipmentEmail,
 } from "../lib/emails/messages";
 
 test("newsletter preserves confirmation and unsubscribe tokens in HTML and plain text", async () => {
@@ -76,5 +78,47 @@ test("live receipt states the full paid total without a sandbox disclaimer", asy
       body,
       /sandbox|test order|No real payment|No goods will be shipped/i,
     );
+  }
+});
+
+test("paid owner alert contains the items, fulfillment information and paid breakdown", async () => {
+  const { html, text } = await ownerOrderEmail({
+    reference: "paid-123",
+    customer: ["Customer Name", "customer@example.com"],
+    fulfillment: "Free local delivery",
+    address: ["123 Example Street", "Manvel, TX 77578"],
+    items: [
+      { name: "Classic Chin Chin · Small", quantity: 4, totalCents: 4000 },
+    ],
+    subtotalCents: 4000,
+    shippingCents: 0,
+    taxCents: 325,
+    totalCents: 4325,
+    currency: "USD",
+  });
+  for (const body of [html, text]) {
+    assert.match(body, /paid-123/);
+    assert.match(body, /customer@example.com/);
+    assert.match(body, /Manvel, TX 77578/);
+    assert.match(body, /Classic Chin Chin/);
+    assert.match(body, /Small/);
+    assert.match(body, /Free local delivery/);
+    assert.match(body, /\$40\.00/);
+    assert.match(body, /\$0\.00/);
+    assert.match(body, /\$3\.25/);
+    assert.match(body, /\$43\.25/);
+  }
+});
+
+test("shipment email includes the carrier, tracking number and order reference", async () => {
+  const { html, text } = await shipmentEmail({
+    reference: "shipped-123",
+    carrier: "USPS",
+    trackingNumber: "9400111899223835161861",
+  });
+  for (const body of [html, text]) {
+    assert.match(body, /USPS/);
+    assert.match(body, /9400111899223835161861/);
+    assert.match(body, /shipped-123/);
   }
 });

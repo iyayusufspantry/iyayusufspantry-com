@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { loadEnvConfig } from "@next/env";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { OperationsStore } from "../lib/operations/store";
 import { drainMail, sendWithResend } from "../lib/operations/mail";
 import { contactInput, OperationError } from "../lib/operations/validation";
@@ -377,5 +377,84 @@ test("fulfillment requires a paid order and concurrent retries create one audit 
       )
     ).rowCount,
     1,
+  );
+});
+
+test("legacy orders can get tracking and one customer email per change", async () => {
+  const id = randomUUID();
+  await pool.query(
+    `INSERT INTO ${schema}.orders(id,cart_hash,quote,stripe_params,status,fulfilled_at)
+     VALUES($1,'test','{}','{}','paid',now())`,
+    [id],
+  );
+  const firstTimestamp = (await owner.overview()).orders.find(
+    (order) => order.id === id,
+  ).fulfilled_at;
+  const enqueue = async (db: PoolClient, key: string) => {
+    await store.enqueue(key, mail, db);
+    return true;
+  };
+  const tracking = { carrier: "USPS", trackingNumber: "10001" };
+  const results = await Promise.all([
+    owner.fulfill(id, "test-owner", { fulfill: false, tracking, enqueue }),
+    owner.fulfill(id, "test-owner", { fulfill: false, tracking, enqueue }),
+  ]);
+  assert.equal(results.filter(({ newlyQueued }) => newlyQueued).length, 1);
+  assert.ok(results.every(({ trackingEmailQueued }) => trackingEmailQueued));
+  assert.equal(
+    (
+      await pool.query(`SELECT id FROM ${schema}.mail WHERE id LIKE $1`, [
+        `live-shipment-${id}-%`,
+      ])
+    ).rowCount,
+    1,
+  );
+  const corrected = { ...tracking, trackingNumber: "10002" };
+  await assert.rejects(
+    owner.fulfill(id, "test-owner", {
+      fulfill: false,
+      tracking: corrected,
+      enqueue: async (db, key) => {
+        await enqueue(db, key);
+        throw new Error("Simulated failure before commit");
+      },
+    }),
+  );
+  assert.deepEqual(
+    (await owner.overview()).orders.find((order) => order.id === id).shipment,
+    { ...tracking, emailQueued: true },
+  );
+  await owner.fulfill(id, "test-owner", {
+    fulfill: false,
+    tracking: corrected,
+    enqueue,
+  });
+  const { shipment, fulfilled_at } = (await owner.overview()).orders.find(
+    (order) => order.id === id,
+  );
+  assert.deepEqual(shipment, { ...corrected, emailQueued: true });
+  assert.deepEqual(fulfilled_at, firstTimestamp);
+  assert.equal(
+    (
+      await pool.query(`SELECT id FROM ${schema}.mail WHERE id LIKE $1`, [
+        `live-shipment-${id}-%`,
+      ])
+    ).rowCount,
+    2,
+  );
+});
+
+test("owner order listing hides cancelled checkouts by default and can include them", async () => {
+  const id = randomUUID();
+  await pool.query(
+    `INSERT INTO ${schema}.orders(id,cart_hash,quote,stripe_params,status)
+     VALUES($1,'test','{}','{}','cancelled')`,
+    [id],
+  );
+  const hidden = await owner.overview();
+  assert.ok(hidden.counts.some(({ status }) => status === "cancelled"));
+  assert.ok(!hidden.orders.some((order) => order.id === id));
+  assert.ok(
+    (await owner.overview(0, true)).orders.some((order) => order.id === id),
   );
 });

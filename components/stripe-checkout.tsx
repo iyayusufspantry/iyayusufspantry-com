@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { useCart, useLoadDemoCart } from "./cart-provider";
 import { useContent } from "./content-provider";
@@ -10,20 +10,73 @@ import { Button } from "./ui/button";
 import { findVariant } from "@/lib/commerce/catalog";
 import { selectCartSubtotal } from "@/lib/cart-store";
 import { money } from "@/data/products";
+import {
+  fulfillmentOptions,
+  isLocalDeliveryZip,
+  localDeliveryMinimumCents,
+  shippingCentsFor,
+  type FulfillmentMethod,
+} from "@/lib/commerce/fulfillment";
+
+const deliveryFields = [
+  {
+    name: "name",
+    label: "Recipient name",
+    autoComplete: "shipping name",
+    maxLength: 100,
+  },
+  {
+    name: "line1",
+    label: "Street address",
+    autoComplete: "shipping address-line1",
+    maxLength: 150,
+  },
+  {
+    name: "line2",
+    label: "Apartment or unit (optional)",
+    autoComplete: "shipping address-line2",
+    maxLength: 100,
+  },
+  {
+    name: "city",
+    label: "City",
+    autoComplete: "shipping address-level2",
+    maxLength: 100,
+  },
+  {
+    name: "zip",
+    label: "ZIP code",
+    autoComplete: "shipping postal-code",
+    maxLength: 10,
+  },
+];
 
 export function StripeCheckout({
   cancelled,
   live = false,
+  pickupAvailable,
+  returnMethod,
 }: {
   cancelled: boolean;
   live?: boolean;
+  pickupAvailable: boolean;
+  returnMethod?: string;
 }) {
   const { variants, products } = useContent();
   const items = useCart((state) => state.items);
   const ready = useCart((state) => state.ready);
   const subtotal = useCart(selectCartSubtotal);
   const loadDemo = useLoadDemoCart();
-  const shipping = live && subtotal < 60 ? 6.99 : 0;
+  const subtotalCents = Math.round(subtotal * 100);
+  const [method, setMethod] = useState<FulfillmentMethod>(
+    returnMethod === "local-delivery" ||
+      (returnMethod === "pickup" && pickupAvailable)
+      ? returnMethod
+      : "shipping",
+  );
+  const shipping = shippingCentsFor(subtotalCents, method, live) / 100;
+  const deliveryBelowMinimum =
+    method === "local-delivery" && subtotalCents < localDeliveryMinimumCents;
   const requestStorageKey = live
     ? "simbiat-live-checkout-request"
     : "simbiat-checkout-request";
@@ -32,8 +85,31 @@ export function StripeCheckout({
   const inFlight = useRef(false);
   const request = useRef<{ fingerprint: string; id: string } | null>(null);
 
-  async function checkout() {
+  async function checkout(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (inFlight.current) return;
+    const form = new FormData(event.currentTarget);
+    const fulfillment =
+      method === "shipping"
+        ? undefined
+        : method === "pickup"
+          ? { method }
+          : {
+              method,
+              ...Object.fromEntries(
+                deliveryFields.map(({ name }) => [
+                  name,
+                  String(form.get(name) ?? "").trim(),
+                ]),
+              ),
+            };
+    if (
+      method === "local-delivery" &&
+      !isLocalDeliveryZip(String(form.get("zip") ?? "").trim())
+    ) {
+      setError("Free local delivery is available only in ZIP 77578.");
+      return;
+    }
     inFlight.current = true;
     setBusy(true);
     setError("");
@@ -45,7 +121,16 @@ export function StripeCheckout({
           quantity: item.quantity,
         }))
         .sort((a, b) => a.variantId.localeCompare(b.variantId));
-      const fingerprint = JSON.stringify(selections);
+      let fingerprint = JSON.stringify(selections);
+      if (fulfillment) {
+        const digest = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(JSON.stringify([selections, fulfillment])),
+        );
+        fingerprint = Array.from(new Uint8Array(digest), (byte) =>
+          byte.toString(16).padStart(2, "0"),
+        ).join("");
+      }
       // Reuse the request across reloads and uncertain network failures.
       if (!request.current) {
         try {
@@ -72,6 +157,7 @@ export function StripeCheckout({
         body: JSON.stringify({
           items: selections,
           requestId: request.current!.id,
+          fulfillment,
         }),
         signal: AbortSignal.timeout(60000),
       });
@@ -114,7 +200,7 @@ export function StripeCheckout({
         title={live ? "Checkout" : "Try a test checkout"}
         description={
           live
-            ? "Secure payment for your pantry order. US delivery only."
+            ? "Secure payment for your pantry order."
             : "Complete a sandbox purchase with Stripe. No real money will be charged or goods shipped."
         }
       />
@@ -125,9 +211,10 @@ export function StripeCheckout({
       </p>
       {cancelled && (
         <p className="notice mb-7" role="status">
-          You returned from Stripe. Your bag is still here. Continue to resume
-          your payment; unpaid reservations are released when the session
-          expires.
+          You returned from Stripe. Your bag is still here.{" "}
+          {method === "local-delivery" &&
+            "Enter the same delivery details to resume payment. "}
+          Unpaid reservations are released when the session expires.
         </p>
       )}
       <div className="commerce-grid">
@@ -135,40 +222,110 @@ export function StripeCheckout({
           <h2>
             <LockKeyhole size={24} /> Secure checkout with Stripe
           </h2>
-          <p className="mt-4">
-            {live
-              ? "Enter your email, US delivery address and payment details on Stripe's secure payment page."
-              : "Enter your email, US delivery address, and test card on Stripe's payment page."}
-          </p>
-          {!live && (
+          <form onSubmit={checkout}>
+            <fieldset className="mt-6 grid gap-3" disabled={busy}>
+              <legend className="mb-2 font-semibold">
+                How would you like to receive your order?
+              </legend>
+              {(Object.keys(fulfillmentOptions) as FulfillmentMethod[])
+                .filter((option) => option !== "pickup" || pickupAvailable)
+                .map((option) => (
+                  <label
+                    key={option}
+                    className="flex items-start gap-3 rounded-md border p-3"
+                  >
+                    <input
+                      type="radio"
+                      name="fulfillment-method"
+                      value={option}
+                      checked={method === option}
+                      onChange={() => {
+                        setMethod(option);
+                        setError("");
+                      }}
+                      className="mt-1 accent-current"
+                    />
+                    <span>
+                      <strong>{fulfillmentOptions[option].label}</strong>
+                      {option !== "shipping" && (
+                        <span className="fine-print mt-1 block">
+                          {fulfillmentOptions[option].detail}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                ))}
+            </fieldset>
+            {method === "local-delivery" && (
+              <fieldset className="mt-5 grid gap-3" disabled={busy}>
+                <legend className="mb-2 font-semibold">
+                  Local delivery address in Texas
+                </legend>
+                {deliveryBelowMinimum && (
+                  <p className="notice">
+                    Add at least{" "}
+                    {money((localDeliveryMinimumCents - subtotalCents) / 100)}{" "}
+                    in items to qualify for free local delivery.
+                  </p>
+                )}
+                {deliveryFields.map(
+                  ({ name, label, autoComplete, maxLength }) => (
+                    <label key={name} className="grid gap-1">
+                      {label}
+                      <input
+                        className="rounded-md border bg-transparent px-3 py-2"
+                        name={name}
+                        autoComplete={autoComplete}
+                        required={name !== "line2"}
+                        inputMode={name === "zip" ? "numeric" : undefined}
+                        maxLength={maxLength}
+                      />
+                    </label>
+                  ),
+                )}
+              </fieldset>
+            )}
             <p className="mt-4">
-              For a successful test, use card{" "}
-              <strong>4242 4242 4242 4242</strong>, any future expiry date, and
-              any three-digit CVC. Use fictional contact and delivery details.
+              {method === "shipping"
+                ? "Enter your email, US shipping address and payment details on Stripe's secure payment page."
+                : "Enter your email, billing address and payment details on Stripe's secure payment page."}
             </p>
-          )}
-          <p className="fine-print mt-4">
-            {live
-              ? "Your contact and delivery details are saved to process your order. A confirmation email follows verified payment."
-              : "Test orders and delivery details are saved so we can verify the checkout. Confirmation emails are not enabled yet."}
-          </p>
-          {!live && !items.length && ready && (
-            <Button className="mt-6" variant="outline" onClick={loadDemo}>
-              Load sample cart
+            {!live && (
+              <p className="mt-4">
+                For a successful test, use card{" "}
+                <strong>4242 4242 4242 4242</strong>, any future expiry date,
+                and any three-digit CVC. Use fictional contact and delivery
+                details.
+              </p>
+            )}
+            <p className="fine-print mt-4">
+              {live
+                ? "Your contact and delivery details are saved to process your order. A confirmation email follows verified payment."
+                : "Test orders and delivery details are saved so we can verify the checkout. Confirmation emails are not enabled yet."}
+            </p>
+            {!live && !items.length && ready && (
+              <Button
+                type="button"
+                className="mt-6"
+                variant="outline"
+                onClick={loadDemo}
+              >
+                Load sample cart
+              </Button>
+            )}
+            <Button
+              type="submit"
+              className="mt-8 w-full"
+              disabled={!ready || !items.length || busy || deliveryBelowMinimum}
+            >
+              {busy
+                ? "Opening Stripe…"
+                : live
+                  ? "Continue to secure payment"
+                  : "Continue to Stripe — test payment"}
+              <ArrowRight />
             </Button>
-          )}
-          <Button
-            className="mt-8 w-full"
-            disabled={!ready || !items.length || busy}
-            onClick={checkout}
-          >
-            {busy
-              ? "Opening Stripe…"
-              : live
-                ? "Continue to secure payment"
-                : "Continue to Stripe — test payment"}
-            <ArrowRight />
-          </Button>
+          </form>
           {error && (
             <p className="notice mt-4" role="alert">
               {error}
@@ -212,7 +369,15 @@ export function StripeCheckout({
               <dd>{money(subtotal)}</dd>
             </div>
             <div>
-              <dt>{live ? "Shipping" : "Test shipping"}</dt>
+              <dt>
+                {method === "pickup"
+                  ? "Pickup"
+                  : method === "local-delivery"
+                    ? "Local delivery"
+                    : live
+                      ? "Shipping"
+                      : "Test shipping"}
+              </dt>
               <dd>{money(shipping)}</dd>
             </div>
             <div>
@@ -239,6 +404,7 @@ type OrderStatus = {
   status: "pending" | "paid" | "cancelled" | "review";
   reference: string;
   totalCents: number;
+  fulfillment?: FulfillmentMethod;
 };
 export function StripeConfirmation({ sessionId }: { sessionId: string }) {
   const live = sessionId.startsWith("cs_live_");
@@ -331,6 +497,15 @@ export function StripeConfirmation({ sessionId }: { sessionId: string }) {
             {live ? "Order total" : "Test total"}:{" "}
             <strong>{money(order.totalCents / 100)} USD</strong>
           </p>
+          {live &&
+            order.status === "paid" &&
+            order.fulfillment &&
+            order.fulfillment !== "shipping" && (
+              <p className="mt-4">
+                {fulfillmentOptions[order.fulfillment].label}.{" "}
+                {fulfillmentOptions[order.fulfillment].detail}
+              </p>
+            )}
         </section>
       )}
       {error && (

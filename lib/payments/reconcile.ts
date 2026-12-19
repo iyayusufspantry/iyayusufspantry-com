@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import type { PaymentStore } from "./store";
+import { getCheckoutSession } from "./fulfillment";
 
 export async function reconcilePayments(
   stripe: Stripe,
@@ -22,11 +23,7 @@ export async function reconcilePayments(
       continue;
     }
     try {
-      const session = order.session_id
-        ? await stripe.checkout.sessions.retrieve(order.session_id)
-        : await stripe.checkout.sessions.create(order.stripe_params, {
-            idempotencyKey: `checkout-${order.id}`,
-          });
+      const session = await getCheckoutSession(stripe, order);
       await store.attachSession(order.id, session);
       if (session.status !== "expired" && session.payment_status !== "paid")
         continue;

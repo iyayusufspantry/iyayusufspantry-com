@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
 import { PageHeading } from "@/components/catalog";
+import { fulfillmentOptions } from "@/lib/commerce/fulfillment";
+import { pickupTaxAddress } from "@/lib/payments/fulfillment";
 export async function PolicyPage({
   type,
 }: {
@@ -31,6 +33,22 @@ export async function PolicyPage({
           </Link>
         </aside>
         <div>
+          {type === "shipping" && (
+            <>
+              <section>
+                <h2>{fulfillmentOptions.pickup.label}</h2>
+                <p>
+                  {pickupTaxAddress()
+                    ? fulfillmentOptions.pickup.detail
+                    : "Manvel, TX 77578 · Fridays and Saturdays, 10 am–6 pm Central. Contact us for pickup availability."}
+                </p>
+              </section>
+              <section>
+                <h2>{fulfillmentOptions["local-delivery"].label}</h2>
+                <p>{fulfillmentOptions["local-delivery"].detail}</p>
+              </section>
+            </>
+          )}
           {content.sections.map(([title, text]) => (
             <section key={title}>
               <h2>{title}</h2>
